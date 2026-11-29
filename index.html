@@ -333,6 +333,19 @@
     .chess-split-card {
       transition: all 0.3s ease;
     }
+
+    .draggable-player-dot {
+      touch-action: none;
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .draggable-player-dot:active,
+    .draggable-player-dot.dragging {
+      cursor: grabbing;
+      transform: translate(-50%, -50%) scale(1.25);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.45), 0 8px 18px rgba(0, 0, 0, 0.5);
+      z-index: 30;
+    }
   </style>
 </head>
 <body class="dark-theme min-h-full flex flex-col justify-between overflow-x-hidden select-none">
@@ -671,19 +684,19 @@
       </div>
 
       <div class="space-y-4">
-        <div class="relative w-48 h-48 mx-auto bg-slate-950/60 rounded-full border border-slate-700 flex items-center justify-center shadow-inner overflow-hidden" id="tablePreviewContainer">
-          <div class="absolute inset-2 rounded-full border border-dashed border-slate-700/60 flex items-center justify-center">
+        <div class="relative w-48 h-48 mx-auto bg-slate-950/60 rounded-full border border-slate-700 flex items-center justify-center shadow-inner select-none" id="tablePreviewContainer">
+          <div class="absolute inset-2 rounded-full border border-dashed border-slate-700/60 flex items-center justify-center pointer-events-none">
             <div class="absolute bottom-1 text-[9px] text-slate-500 font-mono">0°</div>
             <div class="absolute left-1 text-[9px] text-slate-500 font-mono">90°</div>
             <div class="absolute top-1 text-[9px] text-slate-500 font-mono">180°</div>
             <div class="absolute right-1 text-[9px] text-slate-500 font-mono">270°</div>
           </div>
-          <div class="w-8 h-8 rounded-full bg-slate-800 border border-slate-600 flex items-center justify-center z-10">
+          <div class="w-8 h-8 rounded-full bg-slate-800 border border-slate-600 flex items-center justify-center z-10 pointer-events-none">
             <i class="fa-solid fa-bullseye text-amber-400 text-xs"></i>
           </div>
-          <div id="tablePreviewDots" class="absolute inset-0 pointer-events-none"></div>
+          <div id="tablePreviewDots" class="absolute inset-0"></div>
         </div>
-        <p class="text-center text-xs text-slate-400">Podgląd układu kątowego przy stole (0° u dołu)</p>
+        <p class="text-center text-xs text-slate-400">Złap i przeciągnij kolorowy znacznik po okręgu lub użyj przycisków (0° u dołu)</p>
 
         <div id="advancedPlayersList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2"></div>
       </div>
@@ -789,7 +802,7 @@
   </div>
 
   <footer id="appFooter" class="footer-bar w-full text-center py-2.5 text-xs border-t transition-colors duration-300">
-    Created by ToMi with AI · wersja 1.6.0
+    Created by ToMi with AI · wersja 1.6.1
   </footer>
 
   <script>
@@ -834,6 +847,7 @@
     };
 
     let tempAdvancedPlayers = [];
+    let draggedPlayerIndex = null;
     let synth = null;
 
     function updateResponsiveSquareSizes() {
@@ -1005,20 +1019,139 @@
 
     function openAdvancedPlayersModal() {
       tempAdvancedPlayers = JSON.parse(JSON.stringify(gameState.players));
+      draggedPlayerIndex = null;
       renderAdvancedPlayersModalContent();
       document.getElementById('advancedPlayersModal').classList.remove('hidden');
     }
 
     function closeAdvancedPlayersModal() {
+      draggedPlayerIndex = null;
       document.getElementById('advancedPlayersModal').classList.add('hidden');
       renderSetupPlayerList();
     }
 
     function saveAndCloseAdvancedPlayersModal() {
       gameState.players = JSON.parse(JSON.stringify(tempAdvancedPlayers));
+      draggedPlayerIndex = null;
       document.getElementById('advancedPlayersModal').classList.add('hidden');
       renderSetupPlayerList();
       showToast('Zaktualizowano pozycje graczy');
+    }
+
+    function calculateAngleFromPointer(clientX, clientY) {
+      const container = document.getElementById('tablePreviewContainer');
+      if (!container) return 0;
+
+      const rect = container.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+
+      const dx = clientX - centerX;
+      const dy = clientY - centerY;
+
+      // 0° jest na dole (dy > 0, dx = 0), kąty rosną zgodnie z ruchem wskazówek zegara (w lewo -> w górę -> w prawo)
+      let deg = (Math.atan2(-dx, dy) * 180) / Math.PI;
+      if (deg < 0) deg += 360;
+
+      const snapped = Math.round(deg / 15) * 15 % 360;
+      return snapped;
+    }
+
+    function updateAdvancedModalVisuals() {
+      const listContainer = document.getElementById('advancedPlayersList');
+      const dotsContainer = document.getElementById('tablePreviewDots');
+      if (!listContainer || !dotsContainer) return;
+
+      const container = document.getElementById('tablePreviewContainer');
+      const size = container ? container.clientWidth : 192;
+      const center = size / 2;
+      const radius = Math.max(40, center - 28);
+
+      tempAdvancedPlayers.forEach((player, index) => {
+        const displayName = player.name && player.name.trim() !== '' ? player.name.trim() : `Gracz ${index + 1}`;
+
+        let card = listContainer.querySelector(`[data-player-card-index="${index}"]`);
+        if (!card) {
+          card = document.createElement('div');
+          card.dataset.playerCardIndex = index;
+          card.className = 'flex items-center justify-between p-3 rounded-2xl border border-slate-700/60 bg-slate-800/40';
+          card.style.borderLeft = `4px solid ${player.colorHex}`;
+          card.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-slate-950 flex-shrink-0" style="background-color: ${player.colorHex}">
+                ${index + 1}
+              </div>
+              <span class="text-xs font-bold text-white truncate max-w-[90px]">${displayName}</span>
+            </div>
+            <div class="flex items-center gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-700/60 flex-shrink-0">
+              <button onclick="adjustTempPlayerRotation(${index}, -15)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold transition active:scale-95 flex items-center justify-center text-xs" title="-15°">
+                <i class="fa-solid fa-chevron-left"></i>
+              </button>
+              <div data-angle-label="${index}" class="w-12 text-center text-xs font-mono font-extrabold text-amber-400">
+                ${player.rotation}°
+              </div>
+              <button onclick="adjustTempPlayerRotation(${index}, 15)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold transition active:scale-95 flex items-center justify-center text-xs" title="+15°">
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+          `;
+          listContainer.appendChild(card);
+        } else {
+          const angleLabel = card.querySelector(`[data-angle-label="${index}"]`);
+          if (angleLabel) angleLabel.innerText = `${player.rotation}°`;
+        }
+
+        const rad = ((player.rotation + 90) * Math.PI) / 180;
+        const cx = center + radius * Math.cos(rad);
+        const cy = center + radius * Math.sin(rad);
+
+        let dot = dotsContainer.querySelector(`[data-dot-index="${index}"]`);
+        if (!dot) {
+          dot = document.createElement('button');
+          dot.type = 'button';
+          dot.dataset.dotIndex = index;
+          dot.className = 'draggable-player-dot absolute w-7 h-7 rounded-full border-2 border-slate-900 shadow-lg flex items-center justify-center text-xs font-black text-slate-950';
+          dot.title = `Przeciągnij znacznik: ${displayName}`;
+          dot.innerText = index + 1;
+
+          dot.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            draggedPlayerIndex = index;
+            dot.setPointerCapture(e.pointerId);
+            dot.classList.add('dragging');
+          });
+
+          dot.addEventListener('pointermove', (e) => {
+            if (draggedPlayerIndex !== index) return;
+            e.preventDefault();
+            const newAngle = calculateAngleFromPointer(e.clientX, e.clientY);
+            if (tempAdvancedPlayers[index].rotation !== newAngle) {
+              tempAdvancedPlayers[index].rotation = newAngle;
+              updateAdvancedModalVisuals();
+            }
+          });
+
+          const releaseDrag = (e) => {
+            if (draggedPlayerIndex === index) {
+              draggedPlayerIndex = null;
+              dot.classList.remove('dragging');
+              if (dot.hasPointerCapture && dot.hasPointerCapture(e.pointerId)) {
+                dot.releasePointerCapture(e.pointerId);
+              }
+            }
+          };
+
+          dot.addEventListener('pointerup', releaseDrag);
+          dot.addEventListener('pointercancel', releaseDrag);
+
+          dotsContainer.appendChild(dot);
+        }
+
+        dot.style.backgroundColor = player.colorHex;
+        dot.style.left = `${cx}px`;
+        dot.style.top = `${cy}px`;
+      });
     }
 
     function renderAdvancedPlayersModalContent() {
@@ -1028,48 +1161,7 @@
 
       listContainer.innerHTML = '';
       dotsContainer.innerHTML = '';
-
-      tempAdvancedPlayers.forEach((player, index) => {
-        const displayName = player.name && player.name.trim() !== '' ? player.name.trim() : `Gracz ${index + 1}`;
-
-        const card = document.createElement('div');
-        card.className = 'flex items-center justify-between p-3 rounded-2xl border border-slate-700/60 bg-slate-800/40';
-        card.style.borderLeft = `4px solid ${player.colorHex}`;
-
-        card.innerHTML = `
-          <div class="flex items-center gap-2 min-w-0">
-            <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-slate-950 flex-shrink-0" style="background-color: ${player.colorHex}">
-              ${index + 1}
-            </div>
-            <span class="text-xs font-bold text-white truncate max-w-[90px]">${displayName}</span>
-          </div>
-          <div class="flex items-center gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-700/60 flex-shrink-0">
-            <button onclick="adjustTempPlayerRotation(${index}, -15)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold transition active:scale-95 flex items-center justify-center text-xs" title="-15°">
-              <i class="fa-solid fa-chevron-left"></i>
-            </button>
-            <div class="w-12 text-center text-xs font-mono font-extrabold text-amber-400">
-              ${player.rotation}°
-            </div>
-            <button onclick="adjustTempPlayerRotation(${index}, 15)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold transition active:scale-95 flex items-center justify-center text-xs" title="+15°">
-              <i class="fa-solid fa-chevron-right"></i>
-            </button>
-          </div>
-        `;
-        listContainer.appendChild(card);
-
-        const rad = ((player.rotation + 90) * Math.PI) / 180;
-        const radius = 68;
-        const cx = 96 + radius * Math.cos(rad);
-        const cy = 96 + radius * Math.sin(rad);
-
-        const dot = document.createElement('div');
-        dot.className = 'absolute w-4 h-4 rounded-full border-2 border-slate-900 shadow-md transform -translate-x-1/2 -translate-y-1/2 flex items-center justify-center text-[8px] font-black text-slate-950';
-        dot.style.backgroundColor = player.colorHex;
-        dot.style.left = `${cx}px`;
-        dot.style.top = `${cy}px`;
-        dot.innerText = index + 1;
-        dotsContainer.appendChild(dot);
-      });
+      updateAdvancedModalVisuals();
     }
 
     function adjustTempPlayerRotation(index, delta) {
@@ -1077,7 +1169,7 @@
       current = (current + delta) % 360;
       if (current < 0) current += 360;
       tempAdvancedPlayers[index].rotation = current;
-      renderAdvancedPlayersModalContent();
+      updateAdvancedModalVisuals();
     }
 
     function getDefaultRotations(count) {
@@ -1900,7 +1992,12 @@
       initZoomAndTouchGuards();
       renderSetupPlayerList();
       updateResponsiveSquareSizes();
-      window.addEventListener('resize', updateResponsiveSquareSizes);
+      window.addEventListener('resize', () => {
+        updateResponsiveSquareSizes();
+        if (!document.getElementById('advancedPlayersModal').classList.contains('hidden')) {
+          updateAdvancedModalVisuals();
+        }
+      });
       bindReliableTap(document.getElementById('middleActiveZone'), () => nextTurn());
       bindReliableTap(document.getElementById('chessP1Card'), () => handleChessCardClick(0));
       bindReliableTap(document.getElementById('chessP2Card'), () => handleChessCardClick(1));
