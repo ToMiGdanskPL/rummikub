@@ -249,8 +249,14 @@
       border-radius: 9999px;
     }
 
-    /* Indywidualna rotacja elementów w miejscu bez pomniejszania */
+    /* Rotacja i wspólne skalowanie grupy w polu gracza */
     .orient-item {
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    .orient-group {
       transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
       transform-origin: center center;
       will-change: transform;
@@ -491,30 +497,25 @@
           </div>
         </div>
 
-        <!-- SEKCJA 2: Powiększone kwadratowe środkowe pole (stały okrąg, kolejny gracz pod okręgiem) -->
-        <div id="middleActiveZone" class="tap-zone game-sub-box player-colored-box aspect-square w-full rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-between relative overflow-hidden cursor-pointer active:scale-[0.99] transition-transform" title="Dotknij dowolne miejsce w tym polu, aby zakończyć turę">
-          <!-- Nazwa aktywnego gracza u góry -->
-          <div class="orient-item w-full text-center pointer-events-none">
-            <h2 id="activePlayerName" class="player-colored-text text-2xl sm:text-4xl font-black tracking-tight leading-tight truncate mx-auto max-w-[92%]">
+        <!-- SEKCJA 2: Kwadratowe środkowe pole ze wspólnym obracanym i skalowanym blokiem (gracz + okrąg + kolejny gracz) -->
+        <div id="middleActiveZone" class="tap-zone game-sub-box player-colored-box aspect-square w-full rounded-3xl p-4 sm:p-6 flex items-center justify-center relative overflow-hidden cursor-pointer active:scale-[0.99] transition-transform" title="Dotknij dowolne miejsce w tym polu, aby zakończyć turę">
+          <div id="playerMiddleOrientGroup" class="orient-group flex flex-col items-center justify-center text-center w-full pointer-events-none">
+            <h2 id="activePlayerName" class="player-colored-text text-2xl sm:text-4xl font-black tracking-tight leading-tight truncate max-w-[92%]">
               Gracz 1
             </h2>
-          </div>
 
-          <!-- Stały okrąg stopera w niezmiennym położeniu -->
-          <div class="relative w-44 h-44 sm:w-56 sm:h-56 flex items-center justify-center pointer-events-none flex-shrink-0">
-            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="43" stroke="currentColor" stroke-width="5.5" class="text-slate-700/40" fill="transparent" />
-              <circle id="timerProgressCircle" cx="50" cy="50" r="43" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" class="timer-ring-circle text-amber-500" fill="transparent" stroke-dasharray="270.18" stroke-dashoffset="0" />
-            </svg>
+            <div class="relative w-44 h-44 sm:w-56 sm:h-56 my-2 flex items-center justify-center flex-shrink-0">
+              <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="43" stroke="currentColor" stroke-width="5.5" class="text-slate-700/40" fill="transparent" />
+                <circle id="timerProgressCircle" cx="50" cy="50" r="43" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" class="timer-ring-circle text-amber-500" fill="transparent" stroke-dasharray="270.18" stroke-dashoffset="0" />
+              </svg>
 
-            <div class="orient-item absolute inset-0 flex flex-col items-center justify-center">
-              <span id="timeDisplay" class="player-colored-text text-5xl sm:text-7xl font-black font-mono tracking-tighter leading-none">40</span>
-              <span class="player-colored-label text-xs sm:text-sm font-bold uppercase tracking-widest mt-1.5 opacity-80">sek</span>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="timeDisplay" class="player-colored-text text-5xl sm:text-7xl font-black font-mono tracking-tighter leading-none">40</span>
+                <span class="player-colored-label text-xs sm:text-sm font-bold uppercase tracking-widest mt-1.5 opacity-80">sek</span>
+              </div>
             </div>
-          </div>
 
-          <!-- Kolejny gracz pod okręgiem -->
-          <div class="orient-item w-full text-center pointer-events-none">
             <p id="nextUpText" class="player-colored-label text-xs sm:text-sm font-semibold opacity-75">
               Kolejny: -
             </p>
@@ -726,7 +727,7 @@
   </div>
 
   <footer class="footer-bar w-full text-center py-3 text-xs border-t transition-colors duration-300">
-    Created by ToMi with AI · wersja 1.5.5
+    Created by ToMi with AI · wersja 1.5.6
   </footer>
 
   <script>
@@ -1571,9 +1572,21 @@
 
     function applyInPlaceOrientation() {
       const angle = gameState.currentVisualRotation || 0;
+      const rad = (angle * Math.PI) / 180;
+      const absCos = Math.abs(Math.cos(rad));
+      const absSin = Math.abs(Math.sin(rad));
+
+      // Dopasowanie skali wspólnego bloku tak, aby przy rotacji mieścił się w kwadratowym polu
+      const fitScale = Math.min(1, 0.84 / Math.max(0.45, absCos + absSin * 0.65));
+
       document.querySelectorAll('#gameView .orient-item').forEach(el => {
         el.style.transform = `rotate(${angle}deg)`;
       });
+
+      const middleGroup = document.getElementById('playerMiddleOrientGroup');
+      if (middleGroup) {
+        middleGroup.style.transform = `rotate(${angle}deg) scale(${fitScale.toFixed(3)})`;
+      }
     }
 
     function applyPlayerColors(colorHex) {
