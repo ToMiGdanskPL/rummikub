@@ -89,6 +89,9 @@
     body.dark-theme .game-sub-box {
       background-color: rgba(15, 23, 42, 0.72);
     }
+    body.dark-theme .player-colored-text {
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+    }
 
     /* Light Mode Overrides */
     body.light-theme {
@@ -125,6 +128,9 @@
     body.light-theme .game-sub-box {
       background-color: rgba(255, 255, 255, 0.92);
       color: #0f172a;
+    }
+    body.light-theme .player-colored-text {
+      filter: brightness(0.78) saturate(1.2);
     }
     body.light-theme .theme-btn-bg {
       background-color: #e2e8f0;
@@ -254,6 +260,10 @@
       border-width: 2px;
       border-style: solid;
       transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .player-colored-text {
+      transition: color 0.3s ease;
     }
 
     .chess-split-card {
@@ -452,17 +462,17 @@
       </div>
     </section>
 
-    <!-- STANDARD GAME PLAY VIEW (3 SECTIONS, 4 SQUARE TILES, PLAYER COLOR BORDERS, FULL ACTIVE MIDDLE ZONE) -->
+    <!-- STANDARD GAME PLAY VIEW (WITHOUT OUTER CONTAINER BORDER, PLAYER FONT COLOR) -->
     <section id="gameView" class="w-full max-w-md mx-auto hidden animate-fade-in">
-      <div id="activePlayerCard" class="glass-panel rounded-3xl p-4 sm:p-5 border-2 player-card-glow flex flex-col justify-between gap-4 transition-colors duration-300">
+      <div id="activePlayerCard" class="flex flex-col justify-between gap-4">
         
         <!-- SEKCJA 1: Dwa kwadratowe pola z rundą i czasem gry -->
         <div class="grid grid-cols-2 gap-3 w-full">
           <!-- Kwadrat 1: Runda i Tura -->
           <div id="roundSquareTile" class="game-sub-box player-colored-box aspect-square w-full rounded-2xl p-3 flex items-center justify-center overflow-hidden">
             <div class="orient-item flex flex-col items-center justify-center text-center">
-              <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Runda</span>
-              <span id="turnCounterBadge" class="text-base sm:text-lg font-black text-white section-title mt-1 leading-tight">
+              <span class="player-colored-label text-[10px] font-bold uppercase tracking-widest opacity-80">Runda</span>
+              <span id="turnCounterBadge" class="player-colored-text text-base sm:text-lg font-black mt-1 leading-tight">
                 1 • Tura #1
               </span>
             </div>
@@ -471,10 +481,10 @@
           <!-- Kwadrat 2: Czas meczu -->
           <div id="matchSquareTile" class="game-sub-box player-colored-box aspect-square w-full rounded-2xl p-3 flex items-center justify-center overflow-hidden">
             <div class="orient-item flex flex-col items-center justify-center text-center">
-              <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 flex items-center gap-1">
+              <span class="player-colored-label text-[10px] font-bold uppercase tracking-widest flex items-center gap-1 opacity-80">
                 <i class="fa-solid fa-clock text-[9px]"></i> Mecz
               </span>
-              <span id="matchDurationText" class="text-base sm:text-lg font-black text-amber-400 mt-1 leading-tight">
+              <span id="matchDurationText" class="player-colored-text text-base sm:text-lg font-black mt-1 leading-tight">
                 Bez limitu
               </span>
             </div>
@@ -484,10 +494,10 @@
         <!-- SEKCJA 2: Całe środkowe pole ze stoperem i nazwą gracza (aktywne jako przycisk końca tury) -->
         <div id="middleActiveZone" class="tap-zone game-sub-box player-colored-box rounded-3xl p-4 sm:p-6 flex items-center justify-center min-h-[280px] sm:min-h-[320px] relative overflow-hidden cursor-pointer active:scale-[0.99] transition-transform" title="Dotknij dowolne miejsce w tym polu, aby zakończyć turę">
           <div class="orient-item flex flex-col items-center justify-center text-center w-full pointer-events-none">
-            <h2 id="activePlayerName" class="section-title text-2xl sm:text-4xl font-black tracking-tight text-white drop-shadow-md leading-tight">
+            <h2 id="activePlayerName" class="player-colored-text text-2xl sm:text-4xl font-black tracking-tight leading-tight">
               Gracz 1
             </h2>
-            <p id="nextUpText" class="text-xs font-medium text-slate-400 mt-1">
+            <p id="nextUpText" class="player-colored-label text-xs font-semibold mt-1 opacity-75">
               Kolejny: -
             </p>
 
@@ -498,28 +508,28 @@
               </svg>
 
               <div class="absolute flex flex-col items-center justify-center">
-                <span id="timeDisplay" class="text-5xl sm:text-6xl font-black font-mono tracking-tighter text-white">40</span>
-                <span class="text-xs font-bold uppercase tracking-widest text-slate-400 mt-1">sek</span>
+                <span id="timeDisplay" class="player-colored-text text-5xl sm:text-6xl font-black font-mono tracking-tighter">40</span>
+                <span class="player-colored-label text-xs font-bold uppercase tracking-widest mt-1 opacity-80">sek</span>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- SEKCJA 3: Dwa kwadratowe przyciski (Pauza i Zakończenie gry) — razem z 2 górnymi daje 4 kwadratowe pola -->
+        <!-- SEKCJA 3: Dwa kwadratowe przyciski (Pauza i Zakończenie gry) -->
         <div class="grid grid-cols-2 gap-3 w-full">
           <!-- Kwadrat 3: Pauza -->
-          <button id="pauseBtn" onclick="togglePause()" class="theme-btn-bg player-colored-box aspect-square w-full rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold flex items-center justify-center p-2 transition active:scale-95 overflow-hidden">
+          <button id="pauseBtn" onclick="togglePause()" class="game-sub-box player-colored-box aspect-square w-full rounded-2xl font-bold flex items-center justify-center p-2 transition active:scale-95 overflow-hidden">
             <div class="orient-item flex flex-col items-center justify-center gap-1.5 text-center">
-              <i id="pauseIcon" class="fa-solid fa-pause text-amber-400 text-2xl"></i>
-              <span id="pauseText" class="text-xs sm:text-sm font-extrabold uppercase tracking-wide leading-tight">Pauza</span>
+              <i id="pauseIcon" class="player-colored-text fa-solid fa-pause text-2xl"></i>
+              <span id="pauseText" class="player-colored-text text-xs sm:text-sm font-extrabold uppercase tracking-wide leading-tight">Pauza</span>
             </div>
           </button>
 
           <!-- Kwadrat 4: Zakończenie gry -->
-          <button id="finishGameSquareBtn" onclick="finishGameSession()" class="player-colored-box aspect-square w-full rounded-2xl bg-red-950/50 hover:bg-red-900/70 text-red-300 font-bold flex items-center justify-center p-2 transition active:scale-95 overflow-hidden">
+          <button id="finishGameSquareBtn" onclick="finishGameSession()" class="game-sub-box player-colored-box aspect-square w-full rounded-2xl font-bold flex items-center justify-center p-2 transition active:scale-95 overflow-hidden">
             <div class="orient-item flex flex-col items-center justify-center gap-1.5 text-center">
-              <i class="fa-solid fa-flag-checkered text-red-400 text-2xl"></i>
-              <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide leading-tight">Koniec<br>gry</span>
+              <i class="player-colored-text fa-solid fa-flag-checkered text-2xl"></i>
+              <span class="player-colored-text text-xs sm:text-sm font-extrabold uppercase tracking-wide leading-tight">Koniec<br>gry</span>
             </div>
           </button>
         </div>
@@ -710,7 +720,7 @@
   </div>
 
   <footer class="footer-bar w-full text-center py-3 text-xs border-t transition-colors duration-300">
-    Created by ToMi with AI · wersja 1.5.1
+    Created by ToMi with AI · wersja 1.5.2
   </footer>
 
   <script>
@@ -886,6 +896,9 @@
       }
 
       renderSetupPlayerList();
+      if (!document.getElementById('gameView').classList.contains('hidden')) {
+        applyPlayerColors(getActivePlayer().colorHex);
+      }
     }
 
     function openInfoModal() {
@@ -1394,15 +1407,28 @@
       const pauseText = document.getElementById('pauseText');
       const chessPauseIcon = document.getElementById('chessPauseIcon');
       const chessPauseText = document.getElementById('chessPauseText');
+      const activeColor = getActivePlayer() ? getActivePlayer().colorHex : '#f59e0b';
 
       if (gameState.isTimerRunning) {
-        if (pauseIcon) pauseIcon.className = 'fa-solid fa-pause text-amber-400 text-2xl';
-        if (pauseText) pauseText.innerText = 'Pauza';
+        if (pauseIcon) {
+          pauseIcon.className = 'player-colored-text fa-solid fa-pause text-2xl';
+          pauseIcon.style.color = activeColor;
+        }
+        if (pauseText) {
+          pauseText.innerText = 'Pauza';
+          pauseText.style.color = activeColor;
+        }
         if (chessPauseIcon) chessPauseIcon.className = 'fa-solid fa-pause text-amber-400';
         if (chessPauseText) chessPauseText.innerText = 'Pauza';
       } else {
-        if (pauseIcon) pauseIcon.className = 'fa-solid fa-play text-emerald-400 text-2xl';
-        if (pauseText) pauseText.innerText = 'Wznów';
+        if (pauseIcon) {
+          pauseIcon.className = 'player-colored-text fa-solid fa-play text-2xl';
+          pauseIcon.style.color = activeColor;
+        }
+        if (pauseText) {
+          pauseText.innerText = 'Wznów';
+          pauseText.style.color = activeColor;
+        }
         if (chessPauseIcon) chessPauseIcon.className = 'fa-solid fa-play text-amber-400';
         if (chessPauseText) chessPauseText.innerText = 'Wznowić';
       }
@@ -1544,7 +1570,7 @@
       });
     }
 
-    function applyPlayerBorders(colorHex) {
+    function applyPlayerColors(colorHex) {
       const coloredBoxes = [
         document.getElementById('roundSquareTile'),
         document.getElementById('matchSquareTile'),
@@ -1558,11 +1584,18 @@
         el.style.borderColor = colorHex;
         el.style.boxShadow = `0 0 18px -4px ${colorHex}55`;
       });
+
+      document.querySelectorAll('#gameView .player-colored-text').forEach(el => {
+        el.style.color = colorHex;
+      });
+
+      document.querySelectorAll('#gameView .player-colored-label').forEach(el => {
+        el.style.color = colorHex;
+      });
     }
 
     function renderActivePlayerUI() {
       const activePlayer = getActivePlayer();
-      const card = document.getElementById('activePlayerCard');
       const nameEl = document.getElementById('activePlayerName');
       const turnBadge = document.getElementById('turnCounterBadge');
       const nextUpText = document.getElementById('nextUpText');
@@ -1582,14 +1615,9 @@
       gameState.currentVisualRotation = (gameState.currentVisualRotation || 0) + diff;
       gameState.lastActivePlayerRotationBase = targetBase;
 
-      if (card) {
-        card.style.borderColor = activePlayer.colorHex;
-        card.style.backgroundColor = `${activePlayer.colorHex}18`;
-        card.style.boxShadow = `0 0 35px 2px ${activePlayer.colorHex}44`;
-      }
-
-      applyPlayerBorders(activePlayer.colorHex);
+      applyPlayerColors(activePlayer.colorHex);
       applyInPlaceOrientation();
+      updatePauseButtonUI();
       updateTimerDisplay();
     }
 
@@ -1620,10 +1648,16 @@
 
         if (gameState.remainingTime <= 5) {
           circle.style.stroke = '#ef4444';
-          if (timeDisplay) timeDisplay.className = 'text-5xl sm:text-6xl font-black font-mono tracking-tighter text-red-500 animate-pulse';
+          if (timeDisplay) {
+            timeDisplay.className = 'text-5xl sm:text-6xl font-black font-mono tracking-tighter text-red-500 animate-pulse';
+            timeDisplay.style.color = '#ef4444';
+          }
         } else {
           circle.style.stroke = activePlayer.colorHex;
-          if (timeDisplay) timeDisplay.className = 'text-5xl sm:text-6xl font-black font-mono tracking-tighter section-title';
+          if (timeDisplay) {
+            timeDisplay.className = 'player-colored-text text-5xl sm:text-6xl font-black font-mono tracking-tighter';
+            timeDisplay.style.color = activePlayer.colorHex;
+          }
         }
       }
     }
