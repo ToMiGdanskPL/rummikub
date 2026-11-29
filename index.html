@@ -87,8 +87,7 @@
       color: #ffffff;
     }
     body.dark-theme .game-sub-box {
-      background-color: rgba(15, 23, 42, 0.65);
-      border-color: rgba(51, 65, 85, 0.7);
+      background-color: rgba(15, 23, 42, 0.72);
     }
 
     /* Light Mode Overrides */
@@ -124,8 +123,7 @@
       color: #0f172a;
     }
     body.light-theme .game-sub-box {
-      background-color: rgba(255, 255, 255, 0.9);
-      border-color: #cbd5e1;
+      background-color: rgba(255, 255, 255, 0.92);
       color: #0f172a;
     }
     body.light-theme .theme-btn-bg {
@@ -250,6 +248,12 @@
       transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
       transform-origin: center center;
       will-change: transform;
+    }
+
+    .player-colored-box {
+      border-width: 2px;
+      border-style: solid;
+      transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
     }
 
     .chess-split-card {
@@ -448,38 +452,38 @@
       </div>
     </section>
 
-    <!-- STANDARD GAME PLAY VIEW (3 FIXED SECTIONS WITH IN-PLACE ORIENTATION) -->
-    <section id="gameView" class="w-full max-w-xl mx-auto hidden animate-fade-in">
-      <div id="activePlayerCard" class="glass-panel rounded-3xl p-4 sm:p-6 border-2 player-card-glow flex flex-col justify-between gap-4 sm:gap-5 transition-colors duration-300">
+    <!-- STANDARD GAME PLAY VIEW (3 SECTIONS, 4 SQUARE TILES, PLAYER COLOR BORDERS, FULL ACTIVE MIDDLE ZONE) -->
+    <section id="gameView" class="w-full max-w-md mx-auto hidden animate-fade-in">
+      <div id="activePlayerCard" class="glass-panel rounded-3xl p-4 sm:p-5 border-2 player-card-glow flex flex-col justify-between gap-4 transition-colors duration-300">
         
-        <!-- SEKCJA 1: Dwa pola z rundą i czasem gry -->
+        <!-- SEKCJA 1: Dwa kwadratowe pola z rundą i czasem gry -->
         <div class="grid grid-cols-2 gap-3 w-full">
-          <!-- Pole 1: Runda i Tura -->
-          <div class="game-sub-box rounded-2xl border p-3 flex items-center justify-center min-h-[68px] overflow-hidden">
+          <!-- Kwadrat 1: Runda i Tura -->
+          <div id="roundSquareTile" class="game-sub-box player-colored-box aspect-square w-full rounded-2xl p-3 flex items-center justify-center overflow-hidden">
             <div class="orient-item flex flex-col items-center justify-center text-center">
               <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Runda</span>
-              <span id="turnCounterBadge" class="text-sm sm:text-base font-black text-white section-title mt-0.5 leading-tight">
+              <span id="turnCounterBadge" class="text-base sm:text-lg font-black text-white section-title mt-1 leading-tight">
                 1 • Tura #1
               </span>
             </div>
           </div>
 
-          <!-- Pole 2: Czas meczu -->
-          <div class="game-sub-box rounded-2xl border p-3 flex items-center justify-center min-h-[68px] overflow-hidden">
+          <!-- Kwadrat 2: Czas meczu -->
+          <div id="matchSquareTile" class="game-sub-box player-colored-box aspect-square w-full rounded-2xl p-3 flex items-center justify-center overflow-hidden">
             <div class="orient-item flex flex-col items-center justify-center text-center">
               <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 flex items-center gap-1">
                 <i class="fa-solid fa-clock text-[9px]"></i> Mecz
               </span>
-              <span id="matchDurationText" class="text-sm sm:text-base font-black text-amber-400 mt-0.5 leading-tight">
+              <span id="matchDurationText" class="text-base sm:text-lg font-black text-amber-400 mt-1 leading-tight">
                 Bez limitu
               </span>
             </div>
           </div>
         </div>
 
-        <!-- SEKCJA 2: Nazwa gracza i stoper -->
-        <div class="game-sub-box rounded-3xl border p-4 sm:p-6 flex items-center justify-center min-h-[300px] sm:min-h-[340px] relative overflow-hidden">
-          <div class="orient-item flex flex-col items-center justify-center text-center w-full">
+        <!-- SEKCJA 2: Całe środkowe pole ze stoperem i nazwą gracza (aktywne jako przycisk końca tury) -->
+        <div id="middleActiveZone" class="tap-zone game-sub-box player-colored-box rounded-3xl p-4 sm:p-6 flex items-center justify-center min-h-[280px] sm:min-h-[320px] relative overflow-hidden cursor-pointer active:scale-[0.99] transition-transform" title="Dotknij dowolne miejsce w tym polu, aby zakończyć turę">
+          <div class="orient-item flex flex-col items-center justify-center text-center w-full pointer-events-none">
             <h2 id="activePlayerName" class="section-title text-2xl sm:text-4xl font-black tracking-tight text-white drop-shadow-md leading-tight">
               Gracz 1
             </h2>
@@ -487,13 +491,13 @@
               Kolejny: -
             </p>
 
-            <div id="timerCircleContainer" class="tap-zone relative w-44 h-44 sm:w-52 sm:h-52 mt-3 flex items-center justify-center cursor-pointer group transition-transform duration-100" title="Dotknij, aby przejść do następnego gracza">
+            <div class="relative w-44 h-44 sm:w-52 sm:h-52 mt-3 flex items-center justify-center">
               <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
                 <circle cx="50" cy="50" r="42" stroke="currentColor" stroke-width="6" class="text-slate-700/40" fill="transparent" />
                 <circle id="timerProgressCircle" cx="50" cy="50" r="42" stroke="currentColor" stroke-width="6" stroke-linecap="round" class="timer-ring-circle text-amber-500" fill="transparent" stroke-dasharray="263.89" stroke-dashoffset="0" />
               </svg>
 
-              <div class="absolute flex flex-col items-center justify-center pointer-events-none">
+              <div class="absolute flex flex-col items-center justify-center">
                 <span id="timeDisplay" class="text-5xl sm:text-6xl font-black font-mono tracking-tighter text-white">40</span>
                 <span class="text-xs font-bold uppercase tracking-widest text-slate-400 mt-1">sek</span>
               </div>
@@ -501,29 +505,21 @@
           </div>
         </div>
 
-        <!-- SEKCJA 3: Trzy przyciski obok siebie (Pauza, Zakończenie tury, Zakończenie gry) -->
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 w-full">
-          <!-- Przycisk 1: Pauza -->
-          <button id="pauseBtn" onclick="togglePause()" class="theme-btn-bg aspect-square w-full rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 flex items-center justify-center p-2 transition active:scale-95 overflow-hidden">
+        <!-- SEKCJA 3: Dwa kwadratowe przyciski (Pauza i Zakończenie gry) — razem z 2 górnymi daje 4 kwadratowe pola -->
+        <div class="grid grid-cols-2 gap-3 w-full">
+          <!-- Kwadrat 3: Pauza -->
+          <button id="pauseBtn" onclick="togglePause()" class="theme-btn-bg player-colored-box aspect-square w-full rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold flex items-center justify-center p-2 transition active:scale-95 overflow-hidden">
             <div class="orient-item flex flex-col items-center justify-center gap-1.5 text-center">
-              <i id="pauseIcon" class="fa-solid fa-pause text-amber-400 text-xl sm:text-2xl"></i>
-              <span id="pauseText" class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide leading-tight">Pauza</span>
+              <i id="pauseIcon" class="fa-solid fa-pause text-amber-400 text-2xl"></i>
+              <span id="pauseText" class="text-xs sm:text-sm font-extrabold uppercase tracking-wide leading-tight">Pauza</span>
             </div>
           </button>
 
-          <!-- Przycisk 2: Zakończenie tury (główny) -->
-          <button id="nextTurnBtn" class="tap-zone aspect-square w-full rounded-2xl font-black shadow-lg transform active:scale-95 transition flex items-center justify-center p-2 border-2 overflow-hidden">
+          <!-- Kwadrat 4: Zakończenie gry -->
+          <button id="finishGameSquareBtn" onclick="finishGameSession()" class="player-colored-box aspect-square w-full rounded-2xl bg-red-950/50 hover:bg-red-900/70 text-red-300 font-bold flex items-center justify-center p-2 transition active:scale-95 overflow-hidden">
             <div class="orient-item flex flex-col items-center justify-center gap-1.5 text-center">
-              <i class="fa-solid fa-forward-step text-2xl sm:text-3xl"></i>
-              <span class="text-[11px] sm:text-xs font-black uppercase tracking-wide leading-tight">Koniec<br>tury</span>
-            </div>
-          </button>
-
-          <!-- Przycisk 3: Zakończenie gry -->
-          <button onclick="finishGameSession()" class="aspect-square w-full rounded-2xl bg-red-950/50 hover:bg-red-900/70 text-red-300 font-bold border border-red-800/60 flex items-center justify-center p-2 transition active:scale-95 overflow-hidden">
-            <div class="orient-item flex flex-col items-center justify-center gap-1.5 text-center">
-              <i class="fa-solid fa-flag-checkered text-red-400 text-xl sm:text-2xl"></i>
-              <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide leading-tight">Koniec<br>gry</span>
+              <i class="fa-solid fa-flag-checkered text-red-400 text-2xl"></i>
+              <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide leading-tight">Koniec<br>gry</span>
             </div>
           </button>
         </div>
@@ -650,10 +646,10 @@
 
         <div class="space-y-1.5">
           <h4 class="font-bold modal-text text-white flex items-center gap-2 text-amber-500">
-            <i class="fa-solid fa-arrows-split-up-and-left text-xs"></i> 2. Zaawansowane ustawienia pozycji
+            <i class="fa-solid fa-arrows-split-up-and-left text-xs"></i> 2. Sterowanie podczas tury
           </h4>
           <p class="text-xs text-slate-400 leading-relaxed">
-            Kliknij na stopnie przy dowolnym graczu na liście przygotowania, aby otworzyć zaawansowany panel ustawień i dostosować kąt rotacji (0° znajduje się na dole okręgu). Podczas gry elementy obracają się w miejscu do odpowiedniego gracza.
+            Dotknij dowolne miejsce w środkowym polu (z nazwą gracza i stoperem), aby zakończyć turę. Elementy obracają się w miejscu do pozycji aktywnego gracza.
           </p>
         </div>
 
@@ -714,7 +710,7 @@
   </div>
 
   <footer class="footer-bar w-full text-center py-3 text-xs border-t transition-colors duration-300">
-    Created by ToMi with AI · wersja 1.5.0
+    Created by ToMi with AI · wersja 1.5.1
   </footer>
 
   <script>
@@ -1400,12 +1396,12 @@
       const chessPauseText = document.getElementById('chessPauseText');
 
       if (gameState.isTimerRunning) {
-        if (pauseIcon) pauseIcon.className = 'fa-solid fa-pause text-amber-400 text-xl sm:text-2xl';
+        if (pauseIcon) pauseIcon.className = 'fa-solid fa-pause text-amber-400 text-2xl';
         if (pauseText) pauseText.innerText = 'Pauza';
         if (chessPauseIcon) chessPauseIcon.className = 'fa-solid fa-pause text-amber-400';
         if (chessPauseText) chessPauseText.innerText = 'Pauza';
       } else {
-        if (pauseIcon) pauseIcon.className = 'fa-solid fa-play text-emerald-400 text-xl sm:text-2xl';
+        if (pauseIcon) pauseIcon.className = 'fa-solid fa-play text-emerald-400 text-2xl';
         if (pauseText) pauseText.innerText = 'Wznów';
         if (chessPauseIcon) chessPauseIcon.className = 'fa-solid fa-play text-amber-400';
         if (chessPauseText) chessPauseText.innerText = 'Wznowić';
@@ -1512,11 +1508,6 @@
     function nextTurn() {
       recordCurrentTurnStats();
 
-      const timerContainer = document.getElementById('timerCircleContainer');
-      if (timerContainer) {
-        timerContainer.style.transform = 'scale(1)';
-      }
-
       const now = Date.now();
       if (gameState.isTimerRunning && gameState.matchStartTimestamp) {
         gameState.accumulatedMatchMs += (now - gameState.matchStartTimestamp);
@@ -1553,12 +1544,27 @@
       });
     }
 
+    function applyPlayerBorders(colorHex) {
+      const coloredBoxes = [
+        document.getElementById('roundSquareTile'),
+        document.getElementById('matchSquareTile'),
+        document.getElementById('middleActiveZone'),
+        document.getElementById('pauseBtn'),
+        document.getElementById('finishGameSquareBtn')
+      ];
+
+      coloredBoxes.forEach(el => {
+        if (!el) return;
+        el.style.borderColor = colorHex;
+        el.style.boxShadow = `0 0 18px -4px ${colorHex}55`;
+      });
+    }
+
     function renderActivePlayerUI() {
       const activePlayer = getActivePlayer();
       const card = document.getElementById('activePlayerCard');
       const nameEl = document.getElementById('activePlayerName');
       const turnBadge = document.getElementById('turnCounterBadge');
-      const nextTurnBtn = document.getElementById('nextTurnBtn');
       const nextUpText = document.getElementById('nextUpText');
 
       if (nameEl) nameEl.innerText = activePlayer.displayName;
@@ -1582,15 +1588,8 @@
         card.style.boxShadow = `0 0 35px 2px ${activePlayer.colorHex}44`;
       }
 
+      applyPlayerBorders(activePlayer.colorHex);
       applyInPlaceOrientation();
-
-      if (nextTurnBtn) {
-        nextTurnBtn.style.backgroundColor = activePlayer.colorHex;
-        nextTurnBtn.style.color = '#0f172a';
-        nextTurnBtn.style.borderColor = activePlayer.colorHex;
-        nextTurnBtn.style.boxShadow = `0 8px 25px -4px ${activePlayer.colorHex}88`;
-      }
-
       updateTimerDisplay();
     }
 
@@ -1764,8 +1763,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       initZoomAndTouchGuards();
       renderSetupPlayerList();
-      bindReliableTap(document.getElementById('timerCircleContainer'), () => nextTurn());
-      bindReliableTap(document.getElementById('nextTurnBtn'), () => nextTurn());
+      bindReliableTap(document.getElementById('middleActiveZone'), () => nextTurn());
       bindReliableTap(document.getElementById('chessP1Card'), () => handleChessCardClick(0));
       bindReliableTap(document.getElementById('chessP2Card'), () => handleChessCardClick(1));
     });
