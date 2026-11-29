@@ -38,6 +38,11 @@
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+    :root {
+      --corner-size: 96px;
+      --middle-size: 360px;
+    }
+
     html, body {
       font-family: 'Inter', sans-serif;
       touch-action: manipulation;
@@ -57,6 +62,19 @@
     
     .timer-ring-circle {
       transition: stroke-dashoffset 0.25s linear, stroke 0.3s ease;
+    }
+
+    /* Dynamiczne kwadraty narożne i środkowe dopasowane do dostępnego obszaru */
+    .corner-square-tile {
+      width: var(--corner-size);
+      height: var(--corner-size);
+      flex: 0 0 var(--corner-size);
+    }
+
+    .middle-square-zone {
+      width: var(--middle-size);
+      height: var(--middle-size);
+      max-width: 100%;
     }
 
     /* Dark Mode Defaults */
@@ -277,9 +295,9 @@
     }
   </style>
 </head>
-<body class="dark-theme h-full flex flex-col justify-between overflow-x-hidden select-none">
+<body class="dark-theme min-h-full flex flex-col justify-between overflow-x-hidden select-none">
 
-  <header class="header-bar w-full border-b px-4 py-3 sticky top-0 z-40 backdrop-blur-md transition-colors duration-300">
+  <header id="appHeader" class="header-bar w-full border-b px-4 py-3 sticky top-0 z-40 backdrop-blur-md transition-colors duration-300">
     <div class="max-w-4xl mx-auto flex items-center justify-between">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-red-600 flex items-center justify-center text-slate-950 font-black text-lg shadow-md border border-amber-300/30">
@@ -308,7 +326,7 @@
     </div>
   </header>
 
-  <main class="flex-grow flex flex-col justify-center items-center p-3 sm:p-5 max-w-4xl w-full mx-auto">
+  <main id="appMain" class="flex-grow flex flex-col justify-center items-center p-2.5 sm:p-4 max-w-4xl w-full mx-auto">
 
     <!-- SETUP VIEW -->
     <section id="setupView" class="w-full space-y-6 animate-fade-in">
@@ -469,36 +487,36 @@
     </section>
 
     <!-- STANDARD GAME PLAY VIEW -->
-    <section id="gameView" class="w-full max-w-md mx-auto hidden animate-fade-in">
-      <div id="activePlayerCard" class="flex flex-col items-center gap-3 w-full">
+    <section id="gameView" class="w-full mx-auto hidden animate-fade-in">
+      <div id="activePlayerCard" class="flex flex-col items-center gap-2.5 sm:gap-3 w-full">
         
-        <!-- SEKCJA 1: Dwa małe kwadratowe pola rozsunięte po górnych narożnikach -->
+        <!-- SEKCJA 1: Dwa duże kwadratowe pola rozsunięte po górnych narożnikach -->
         <div class="flex items-center justify-between w-full">
           <!-- Lewy narożnik: Runda i Tura -->
-          <div id="roundSquareTile" class="game-sub-box player-colored-box w-20 h-20 sm:w-24 sm:h-24 rounded-2xl p-1.5 flex items-center justify-center overflow-hidden flex-shrink-0">
-            <div class="orient-item flex flex-col items-center justify-center text-center">
-              <span class="player-colored-label text-[9px] font-bold uppercase tracking-widest opacity-80">Runda</span>
-              <span id="turnCounterBadge" class="player-colored-text text-xs sm:text-sm font-black mt-0.5 leading-tight">
+          <div id="roundSquareTile" class="game-sub-box player-colored-box corner-square-tile rounded-2xl sm:rounded-3xl p-2 flex items-center justify-center overflow-hidden">
+            <div class="orient-item flex flex-col items-center justify-center text-center w-full h-full">
+              <span class="player-colored-label text-[10px] sm:text-xs font-extrabold uppercase tracking-widest opacity-80">Runda</span>
+              <span id="turnCounterBadge" class="player-colored-text text-sm sm:text-base font-black mt-0.5 leading-tight">
                 1 • Tura #1
               </span>
             </div>
           </div>
 
           <!-- Prawy narożnik: Czas meczu -->
-          <div id="matchSquareTile" class="game-sub-box player-colored-box w-20 h-20 sm:w-24 sm:h-24 rounded-2xl p-1.5 flex items-center justify-center overflow-hidden flex-shrink-0">
-            <div class="orient-item flex flex-col items-center justify-center text-center">
-              <span class="player-colored-label text-[9px] font-bold uppercase tracking-widest flex items-center gap-0.5 opacity-80">
-                <i class="fa-solid fa-clock text-[8px]"></i> Mecz
+          <div id="matchSquareTile" class="game-sub-box player-colored-box corner-square-tile rounded-2xl sm:rounded-3xl p-2 flex items-center justify-center overflow-hidden">
+            <div class="orient-item flex flex-col items-center justify-center text-center w-full h-full">
+              <span class="player-colored-label text-[10px] sm:text-xs font-extrabold uppercase tracking-widest flex items-center gap-1 opacity-80">
+                <i class="fa-solid fa-clock text-[9px]"></i> Mecz
               </span>
-              <span id="matchDurationText" class="player-colored-text text-xs sm:text-sm font-black mt-0.5 leading-tight">
+              <span id="matchDurationText" class="player-colored-text text-sm sm:text-base font-black mt-0.5 leading-tight">
                 Bez limitu
               </span>
             </div>
           </div>
         </div>
 
-        <!-- SEKCJA 2: Powiększone kwadratowe środkowe pole (stała wielkość okręgu i czcionek przy obrocie) -->
-        <div id="middleActiveZone" class="tap-zone game-sub-box player-colored-box aspect-square w-full rounded-3xl p-2.5 sm:p-4 flex items-center justify-center relative overflow-hidden cursor-pointer active:scale-[0.99] transition-transform" title="Dotknij dowolne miejsce w tym polu, aby zakończyć turę">
+        <!-- SEKCJA 2: Kwadratowe środkowe pole (stała wielkość okręgu i czcionek przy obrocie) -->
+        <div id="middleActiveZone" class="tap-zone game-sub-box player-colored-box middle-square-zone rounded-3xl p-2.5 sm:p-4 flex items-center justify-center relative overflow-hidden cursor-pointer active:scale-[0.99] transition-transform" title="Dotknij dowolne miejsce w tym polu, aby zakończyć turę">
           <div id="playerMiddleOrientGroup" class="orient-group flex flex-col items-center justify-center text-center w-full pointer-events-none">
             <h2 id="activePlayerName" class="player-colored-text text-3xl sm:text-4xl font-black tracking-tight leading-none truncate max-w-[96%]">
               Gracz 1
@@ -522,21 +540,21 @@
           </div>
         </div>
 
-        <!-- SEKCJA 3: Dwa małe kwadratowe przyciski rozsunięte po dolnych narożnikach -->
+        <!-- SEKCJA 3: Dwa duże kwadratowe przyciski rozsunięte po dolnych narożnikach -->
         <div class="flex items-center justify-between w-full">
           <!-- Lewy dolny narożnik: Pauza -->
-          <button id="pauseBtn" onclick="togglePause()" class="game-sub-box player-colored-box w-20 h-20 sm:w-24 sm:h-24 rounded-2xl font-bold flex items-center justify-center p-1.5 transition active:scale-95 overflow-hidden flex-shrink-0">
-            <div class="orient-item flex flex-col items-center justify-center gap-1 text-center">
-              <i id="pauseIcon" class="player-colored-text fa-solid fa-pause text-lg sm:text-xl"></i>
-              <span id="pauseText" class="player-colored-text text-[10px] sm:text-xs font-extrabold uppercase tracking-wide leading-tight">Pauza</span>
+          <button id="pauseBtn" onclick="togglePause()" class="game-sub-box player-colored-box corner-square-tile rounded-2xl sm:rounded-3xl font-bold flex items-center justify-center p-2 transition active:scale-95 overflow-hidden">
+            <div class="orient-item flex flex-col items-center justify-center gap-1 text-center w-full h-full">
+              <i id="pauseIcon" class="player-colored-text fa-solid fa-pause text-xl sm:text-2xl"></i>
+              <span id="pauseText" class="player-colored-text text-xs sm:text-sm font-black uppercase tracking-wide leading-tight">Pauza</span>
             </div>
           </button>
 
           <!-- Prawy dolny narożnik: Zakończenie gry -->
-          <button id="finishGameSquareBtn" onclick="finishGameSession()" class="game-sub-box player-colored-box w-20 h-20 sm:w-24 sm:h-24 rounded-2xl font-bold flex items-center justify-center p-1.5 transition active:scale-95 overflow-hidden flex-shrink-0">
-            <div class="orient-item flex flex-col items-center justify-center gap-1 text-center">
-              <i class="player-colored-text fa-solid fa-flag-checkered text-lg sm:text-xl"></i>
-              <span class="player-colored-text text-[10px] sm:text-xs font-extrabold uppercase tracking-wide leading-tight">Koniec<br>gry</span>
+          <button id="finishGameSquareBtn" onclick="finishGameSession()" class="game-sub-box player-colored-box corner-square-tile rounded-2xl sm:rounded-3xl font-bold flex items-center justify-center p-2 transition active:scale-95 overflow-hidden">
+            <div class="orient-item flex flex-col items-center justify-center gap-1 text-center w-full h-full">
+              <i class="player-colored-text fa-solid fa-flag-checkered text-xl sm:text-2xl"></i>
+              <span class="player-colored-text text-xs sm:text-sm font-black uppercase tracking-wide leading-tight">Koniec<br>gry</span>
             </div>
           </button>
         </div>
@@ -726,8 +744,8 @@
     <span id="toastMsg" class="text-sm font-medium">Powiadomienie</span>
   </div>
 
-  <footer class="footer-bar w-full text-center py-3 text-xs border-t transition-colors duration-300">
-    Created by ToMi with AI · wersja 1.5.7
+  <footer id="appFooter" class="footer-bar w-full text-center py-2.5 text-xs border-t transition-colors duration-300">
+    Created by ToMi with AI · wersja 1.5.8
   </footer>
 
   <script>
@@ -773,6 +791,33 @@
 
     let tempAdvancedPlayers = [];
     let synth = null;
+
+    function updateResponsiveSquareSizes() {
+      const gameView = document.getElementById('gameView');
+      if (!gameView || gameView.classList.contains('hidden')) return;
+
+      const headerHeight = document.getElementById('appHeader')?.offsetHeight || 64;
+      const footerHeight = document.getElementById('appFooter')?.offsetHeight || 38;
+      const viewportW = window.innerWidth;
+      const viewportH = window.innerHeight;
+
+      const horizontalPadding = viewportW >= 640 ? 32 : 20;
+      const availWidth = Math.max(260, viewportW - horizontalPadding);
+      const availHeight = Math.max(360, viewportH - headerHeight - footerHeight - 16);
+      const gap = viewportW >= 640 ? 12 : 10;
+
+      // Środkowy kwadrat mieści się w dostępnej szerokości oraz zostawia miejsce na dwa rzędy kwadratów narożnych
+      const maxMiddleByHeight = Math.max(180, availHeight - 2 * gap - 156);
+      const middleSize = Math.min(availWidth, maxMiddleByHeight, 440);
+
+      // Kwadraty narożne wykorzystują maksymalny dostępny obszar pionowy i poziomy
+      const remainingVertical = Math.max(76, (availHeight - middleSize - 2 * gap) / 2);
+      const remainingHorizontal = Math.max(76, (availWidth - middleSize - 2 * gap) / 2);
+      const cornerSize = Math.floor(Math.max(80, Math.min(remainingVertical, remainingHorizontal * 1.35, 165)));
+
+      document.documentElement.style.setProperty('--middle-size', `${Math.floor(middleSize)}px`);
+      document.documentElement.style.setProperty('--corner-size', `${cornerSize}px`);
+    }
 
     function initZoomAndTouchGuards() {
       let lastTouchEnd = 0;
@@ -1401,6 +1446,7 @@
       } else {
         document.getElementById('gameView').classList.remove('hidden');
         document.getElementById('chessGameView').classList.add('hidden');
+        updateResponsiveSquareSizes();
         renderActivePlayerUI();
       }
       
@@ -1418,7 +1464,7 @@
 
       if (gameState.isTimerRunning) {
         if (pauseIcon) {
-          pauseIcon.className = 'player-colored-text fa-solid fa-pause text-lg sm:text-xl';
+          pauseIcon.className = 'player-colored-text fa-solid fa-pause text-xl sm:text-2xl';
           pauseIcon.style.color = activeColor;
         }
         if (pauseText) {
@@ -1429,7 +1475,7 @@
         if (chessPauseText) chessPauseText.innerText = 'Pauza';
       } else {
         if (pauseIcon) {
-          pauseIcon.className = 'player-colored-text fa-solid fa-play text-lg sm:text-xl';
+          pauseIcon.className = 'player-colored-text fa-solid fa-play text-xl sm:text-2xl';
           pauseIcon.style.color = activeColor;
         }
         if (pauseText) {
@@ -1628,6 +1674,7 @@
       gameState.currentVisualRotation = (gameState.currentVisualRotation || 0) + diff;
       gameState.lastActivePlayerRotationBase = targetBase;
 
+      updateResponsiveSquareSizes();
       applyPlayerColors(activePlayer.colorHex);
       applyInPlaceOrientation();
       updatePauseButtonUI();
@@ -1810,6 +1857,8 @@
     document.addEventListener('DOMContentLoaded', () => {
       initZoomAndTouchGuards();
       renderSetupPlayerList();
+      updateResponsiveSquareSizes();
+      window.addEventListener('resize', updateResponsiveSquareSizes);
       bindReliableTap(document.getElementById('middleActiveZone'), () => nextTurn());
       bindReliableTap(document.getElementById('chessP1Card'), () => handleChessCardClick(0));
       bindReliableTap(document.getElementById('chessP2Card'), () => handleChessCardClick(1));
