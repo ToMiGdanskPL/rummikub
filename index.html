@@ -86,6 +86,10 @@
     body.dark-theme .time-val-text {
       color: #ffffff;
     }
+    body.dark-theme .game-sub-box {
+      background-color: rgba(15, 23, 42, 0.65);
+      border-color: rgba(51, 65, 85, 0.7);
+    }
 
     /* Light Mode Overrides */
     body.light-theme {
@@ -116,6 +120,11 @@
     }
     body.light-theme .input-box {
       background-color: #ffffff;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+    body.light-theme .game-sub-box {
+      background-color: rgba(255, 255, 255, 0.9);
       border-color: #cbd5e1;
       color: #0f172a;
     }
@@ -236,9 +245,11 @@
       border-radius: 9999px;
     }
 
-    .timer-card-rotate {
-      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+    /* Indywidualna rotacja elementów w miejscu bez pomniejszania */
+    .orient-item {
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
       transform-origin: center center;
+      will-change: transform;
     }
 
     .chess-split-card {
@@ -277,7 +288,7 @@
     </div>
   </header>
 
-  <main class="flex-grow flex flex-col justify-center items-center p-3 sm:p-6 max-w-4xl w-full mx-auto">
+  <main class="flex-grow flex flex-col justify-center items-center p-3 sm:p-5 max-w-4xl w-full mx-auto">
 
     <!-- SETUP VIEW -->
     <section id="setupView" class="w-full space-y-6 animate-fade-in">
@@ -369,7 +380,6 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <!-- Player Count Buttons (2 to 6 Max) -->
             <div class="count-btn-container flex items-center bg-slate-900/60 p-1 rounded-xl border border-slate-700/60 flex-wrap gap-0.5">
               <span class="count-btn-label text-xs text-slate-300 font-semibold px-2">Ilość:</span>
               <button onclick="setPlayerCount(2)" class="count-btn active-count px-2.5 py-1 rounded-lg text-xs font-black transition bg-amber-500 text-slate-950" data-count="2">2</button>
@@ -381,10 +391,7 @@
           </div>
         </div>
 
-        <!-- Dynamic Player List -->
-        <div id="playerSetupList" class="space-y-3">
-          <!-- Dynamically generated rows -->
-        </div>
+        <div id="playerSetupList" class="space-y-3"></div>
 
         <button id="addPlayerBtn" onclick="addPlayer()" class="w-full py-2.5 rounded-xl border border-dashed border-slate-600/60 hover:border-slate-400 text-slate-400 hover:text-slate-600 transition text-sm font-medium flex items-center justify-center gap-2 bg-slate-800/30">
           <i class="fa-solid fa-plus text-xs"></i> Dodaj kolejnego gracza
@@ -441,66 +448,87 @@
       </div>
     </section>
 
-    <!-- STANDARD GAME PLAY VIEW -->
-    <section id="gameView" class="w-full space-y-6 hidden animate-fade-in">
-
-      <div id="activePlayerCard" class="glass-panel rounded-3xl p-4 sm:p-7 text-center relative overflow-hidden player-card-glow border-2 max-w-xl mx-auto w-full transition-all duration-300">
+    <!-- STANDARD GAME PLAY VIEW (3 FIXED SECTIONS WITH IN-PLACE ORIENTATION) -->
+    <section id="gameView" class="w-full max-w-xl mx-auto hidden animate-fade-in">
+      <div id="activePlayerCard" class="glass-panel rounded-3xl p-4 sm:p-6 border-2 player-card-glow flex flex-col justify-between gap-4 sm:gap-5 transition-colors duration-300">
         
-        <div id="rotatingTimerBox" class="timer-card-rotate py-1 flex flex-col items-center justify-center w-full">
-          <div class="w-full flex items-center justify-between mb-3 flex-wrap gap-2">
-            <span id="turnCounterBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">
-              Runda 1 • Tura 1
-            </span>
-            <span id="matchDurationBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center gap-1.5">
-              <i class="fa-solid fa-clock text-[10px]"></i>
-              <span id="matchDurationText">Mecz: Bez limitu</span>
-            </span>
-          </div>
-
-          <div class="mb-2">
-            <h2 id="activePlayerName" class="section-title text-2xl sm:text-4xl font-black tracking-tight text-white drop-shadow-md">
-              Gracz 1
-            </h2>
-            <p id="activePlayerSubtext" class="text-xs font-medium text-slate-400 mt-1">Twoja tura - ułóż wyłożenie lub pociągnij kostkę</p>
-          </div>
-
-          <div id="timerCircleContainer" class="tap-zone relative w-44 h-44 sm:w-56 sm:h-56 my-2 flex items-center justify-center cursor-pointer group transition-transform duration-100" title="Dotknij, aby przejść do następnego gracza">
-            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="42" stroke="currentColor" stroke-width="6" class="text-slate-700/40" fill="transparent" />
-              <circle id="timerProgressCircle" cx="50" cy="50" r="42" stroke="currentColor" stroke-width="6" stroke-linecap="round" class="timer-ring-circle text-amber-500" fill="transparent" stroke-dasharray="263.89" stroke-dashoffset="0" />
-            </svg>
-
-            <div class="absolute flex flex-col items-center justify-center pointer-events-none">
-              <span id="timeDisplay" class="text-5xl sm:text-6xl font-black font-mono tracking-tighter text-white">45</span>
-              <span class="text-xs font-bold uppercase tracking-widest text-slate-400 mt-1">sekund</span>
+        <!-- SEKCJA 1: Dwa pola z rundą i czasem gry -->
+        <div class="grid grid-cols-2 gap-3 w-full">
+          <!-- Pole 1: Runda i Tura -->
+          <div class="game-sub-box rounded-2xl border p-3 flex items-center justify-center min-h-[68px] overflow-hidden">
+            <div class="orient-item flex flex-col items-center justify-center text-center">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Runda</span>
+              <span id="turnCounterBadge" class="text-sm sm:text-base font-black text-white section-title mt-0.5 leading-tight">
+                1 • Tura #1
+              </span>
             </div>
           </div>
 
-          <div class="mt-1 mb-3 text-xs font-medium text-slate-400">
-            <span id="nextUpText" class="text-slate-400 font-medium">Kolejny gracz: -</span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 sm:gap-3 w-full max-w-xs mx-auto pt-3 border-t border-slate-700/40">
-            <button id="pauseBtn" onclick="togglePause()" class="theme-btn-bg py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 flex items-center justify-center gap-1.5 transition active:scale-95">
-              <i id="pauseIcon" class="fa-solid fa-pause text-amber-400"></i>
-              <span id="pauseText">Pauza</span>
-            </button>
-
-            <button onclick="finishGameSession()" class="py-2.5 px-3 rounded-xl bg-red-950/40 hover:bg-red-900/60 text-red-300 font-semibold text-xs border border-red-800/50 flex items-center justify-center gap-1.5 transition active:scale-95">
-              <i class="fa-solid fa-flag text-red-400"></i> Zakończ grę
-            </button>
-          </div>
-
-          <div class="mt-3 w-full">
-            <button id="nextTurnBtn" class="tap-zone w-full py-3.5 rounded-2xl font-black text-lg sm:text-xl tracking-wider shadow-lg transform active:scale-98 transition flex items-center justify-center gap-3 border">
-              <span>ZAKOŃCZ TURĘ</span>
-              <i class="fa-solid fa-circle-chevron-right text-2xl"></i>
-            </button>
+          <!-- Pole 2: Czas meczu -->
+          <div class="game-sub-box rounded-2xl border p-3 flex items-center justify-center min-h-[68px] overflow-hidden">
+            <div class="orient-item flex flex-col items-center justify-center text-center">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 flex items-center gap-1">
+                <i class="fa-solid fa-clock text-[9px]"></i> Mecz
+              </span>
+              <span id="matchDurationText" class="text-sm sm:text-base font-black text-amber-400 mt-0.5 leading-tight">
+                Bez limitu
+              </span>
+            </div>
           </div>
         </div>
 
-      </div>
+        <!-- SEKCJA 2: Nazwa gracza i stoper -->
+        <div class="game-sub-box rounded-3xl border p-4 sm:p-6 flex items-center justify-center min-h-[300px] sm:min-h-[340px] relative overflow-hidden">
+          <div class="orient-item flex flex-col items-center justify-center text-center w-full">
+            <h2 id="activePlayerName" class="section-title text-2xl sm:text-4xl font-black tracking-tight text-white drop-shadow-md leading-tight">
+              Gracz 1
+            </h2>
+            <p id="nextUpText" class="text-xs font-medium text-slate-400 mt-1">
+              Kolejny: -
+            </p>
 
+            <div id="timerCircleContainer" class="tap-zone relative w-44 h-44 sm:w-52 sm:h-52 mt-3 flex items-center justify-center cursor-pointer group transition-transform duration-100" title="Dotknij, aby przejść do następnego gracza">
+              <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" stroke="currentColor" stroke-width="6" class="text-slate-700/40" fill="transparent" />
+                <circle id="timerProgressCircle" cx="50" cy="50" r="42" stroke="currentColor" stroke-width="6" stroke-linecap="round" class="timer-ring-circle text-amber-500" fill="transparent" stroke-dasharray="263.89" stroke-dashoffset="0" />
+              </svg>
+
+              <div class="absolute flex flex-col items-center justify-center pointer-events-none">
+                <span id="timeDisplay" class="text-5xl sm:text-6xl font-black font-mono tracking-tighter text-white">40</span>
+                <span class="text-xs font-bold uppercase tracking-widest text-slate-400 mt-1">sek</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEKCJA 3: Trzy przyciski obok siebie (Pauza, Zakończenie tury, Zakończenie gry) -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 w-full">
+          <!-- Przycisk 1: Pauza -->
+          <button id="pauseBtn" onclick="togglePause()" class="theme-btn-bg aspect-square w-full rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 flex items-center justify-center p-2 transition active:scale-95 overflow-hidden">
+            <div class="orient-item flex flex-col items-center justify-center gap-1.5 text-center">
+              <i id="pauseIcon" class="fa-solid fa-pause text-amber-400 text-xl sm:text-2xl"></i>
+              <span id="pauseText" class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide leading-tight">Pauza</span>
+            </div>
+          </button>
+
+          <!-- Przycisk 2: Zakończenie tury (główny) -->
+          <button id="nextTurnBtn" class="tap-zone aspect-square w-full rounded-2xl font-black shadow-lg transform active:scale-95 transition flex items-center justify-center p-2 border-2 overflow-hidden">
+            <div class="orient-item flex flex-col items-center justify-center gap-1.5 text-center">
+              <i class="fa-solid fa-forward-step text-2xl sm:text-3xl"></i>
+              <span class="text-[11px] sm:text-xs font-black uppercase tracking-wide leading-tight">Koniec<br>tury</span>
+            </div>
+          </button>
+
+          <!-- Przycisk 3: Zakończenie gry -->
+          <button onclick="finishGameSession()" class="aspect-square w-full rounded-2xl bg-red-950/50 hover:bg-red-900/70 text-red-300 font-bold border border-red-800/60 flex items-center justify-center p-2 transition active:scale-95 overflow-hidden">
+            <div class="orient-item flex flex-col items-center justify-center gap-1.5 text-center">
+              <i class="fa-solid fa-flag-checkered text-red-400 text-xl sm:text-2xl"></i>
+              <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide leading-tight">Koniec<br>gry</span>
+            </div>
+          </button>
+        </div>
+
+      </div>
     </section>
 
     <!-- CHESS MODE VIEW -->
@@ -568,7 +596,6 @@
       </div>
 
       <div class="space-y-4">
-        <!-- Wizualny podgląd stołu z kątomierzem (0° na dole) -->
         <div class="relative w-48 h-48 mx-auto bg-slate-950/60 rounded-full border border-slate-700 flex items-center justify-center shadow-inner overflow-hidden" id="tablePreviewContainer">
           <div class="absolute inset-2 rounded-full border border-dashed border-slate-700/60 flex items-center justify-center">
             <div class="absolute bottom-1 text-[9px] text-slate-500 font-mono">0°</div>
@@ -583,10 +610,7 @@
         </div>
         <p class="text-center text-xs text-slate-400">Podgląd układu kątowego przy stole (0° u dołu)</p>
 
-        <!-- Lista kontrolek kątów -->
-        <div id="advancedPlayersList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-          <!-- Wypełniane dynamicznie -->
-        </div>
+        <div id="advancedPlayersList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2"></div>
       </div>
 
       <div class="pt-3 border-t border-slate-700/55 text-center">
@@ -629,7 +653,7 @@
             <i class="fa-solid fa-arrows-split-up-and-left text-xs"></i> 2. Zaawansowane ustawienia pozycji
           </h4>
           <p class="text-xs text-slate-400 leading-relaxed">
-            Kliknij na stopnie przy dowolnym graczu na liście przygotowania, aby otworzyć zaawansowany panel ustawień i dostosować kąt rotacji (0° znajduje się na dole okręgu).
+            Kliknij na stopnie przy dowolnym graczu na liście przygotowania, aby otworzyć zaawansowany panel ustawień i dostosować kąt rotacji (0° znajduje się na dole okręgu). Podczas gry elementy obracają się w miejscu do odpowiedniego gracza.
           </p>
         </div>
 
@@ -671,9 +695,7 @@
         <p class="text-xs text-slate-400">Statystyki zakończonej partii Rummikub Timer</p>
       </div>
 
-      <div id="summaryContentList" class="space-y-3">
-        <!-- Dynamically injected player stats -->
-      </div>
+      <div id="summaryContentList" class="space-y-3"></div>
 
       <div class="pt-3 border-t border-slate-700/50 flex gap-3">
         <button onclick="closeSummaryModal()" class="theme-btn-bg w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition">
@@ -692,7 +714,7 @@
   </div>
 
   <footer class="footer-bar w-full text-center py-3 text-xs border-t transition-colors duration-300">
-    Created by ToMi with AI · wersja 1.4.3
+    Created by ToMi with AI · wersja 1.5.0
   </footer>
 
   <script>
@@ -797,31 +819,6 @@
           trigger(e);
         }
       });
-    }
-
-    function computeFitScale(angleDeg, cardEl, boxEl) {
-      const normalized = ((angleDeg % 180) + 180) % 180;
-      const isNearVertical = normalized > 25 && normalized < 155;
-      if (!isNearVertical) {
-        return 1;
-      }
-
-      const cardWidth = cardEl ? cardEl.clientWidth : window.innerWidth;
-      const boxHeight = boxEl ? boxEl.scrollHeight : 460;
-      const boxWidth = boxEl ? boxEl.scrollWidth : Math.min(cardWidth, 460);
-      const maxAvail = Math.max(220, Math.min(cardWidth - 36, window.innerHeight * 0.62));
-
-      const rad = (normalized * Math.PI) / 180;
-      const cosA = Math.abs(Math.cos(rad));
-      const sinA = Math.abs(Math.sin(rad));
-
-      const rotatedWidth = boxWidth * cosA + boxHeight * sinA;
-      const rotatedHeight = boxWidth * sinA + boxHeight * cosA;
-      const boundingSide = Math.max(rotatedWidth, rotatedHeight);
-
-      if (boundingSide <= 0) return 0.72;
-      const rawScale = maxAvail / boundingSide;
-      return Math.max(0.45, Math.min(0.88, Number(rawScale.toFixed(2))));
     }
 
     function initAudio() {
@@ -1403,13 +1400,13 @@
       const chessPauseText = document.getElementById('chessPauseText');
 
       if (gameState.isTimerRunning) {
-        if (pauseIcon) pauseIcon.className = 'fa-solid fa-pause text-amber-400';
+        if (pauseIcon) pauseIcon.className = 'fa-solid fa-pause text-amber-400 text-xl sm:text-2xl';
         if (pauseText) pauseText.innerText = 'Pauza';
         if (chessPauseIcon) chessPauseIcon.className = 'fa-solid fa-pause text-amber-400';
         if (chessPauseText) chessPauseText.innerText = 'Pauza';
       } else {
-        if (pauseIcon) pauseIcon.className = 'fa-solid fa-play text-amber-400';
-        if (pauseText) pauseText.innerText = 'Wznowić';
+        if (pauseIcon) pauseIcon.className = 'fa-solid fa-play text-emerald-400 text-xl sm:text-2xl';
+        if (pauseText) pauseText.innerText = 'Wznów';
         if (chessPauseIcon) chessPauseIcon.className = 'fa-solid fa-play text-amber-400';
         if (chessPauseText) chessPauseText.innerText = 'Wznowić';
       }
@@ -1549,20 +1546,11 @@
       return gameState.players[gameState.activePlayerIndex];
     }
 
-    function applyActiveRotationTransform() {
-      const card = document.getElementById('activePlayerCard');
-      const rotBox = document.getElementById('rotatingTimerBox');
-      if (!rotBox) return;
-
+    function applyInPlaceOrientation() {
       const angle = gameState.currentVisualRotation || 0;
-      const scale = computeFitScale(angle, card, rotBox);
-      rotBox.style.transform = `rotate(${angle}deg) scale(${scale})`;
-
-      const normalized = ((angle % 180) + 180) % 180;
-      const isNearVertical = normalized > 25 && normalized < 155;
-      if (card) {
-        card.style.minHeight = isNearVertical ? '380px' : '';
-      }
+      document.querySelectorAll('#gameView .orient-item').forEach(el => {
+        el.style.transform = `rotate(${angle}deg)`;
+      });
     }
 
     function renderActivePlayerUI() {
@@ -1574,10 +1562,10 @@
       const nextUpText = document.getElementById('nextUpText');
 
       if (nameEl) nameEl.innerText = activePlayer.displayName;
-      if (turnBadge) turnBadge.innerText = `Runda ${gameState.roundNumber} • Tura #${gameState.totalTurnsCount}`;
+      if (turnBadge) turnBadge.innerText = `${gameState.roundNumber} • Tura #${gameState.totalTurnsCount}`;
 
       const nextPlayer = gameState.players[(gameState.activePlayerIndex + 1) % gameState.players.length];
-      if (nextUpText) nextUpText.innerText = `Kolejny gracz: ${nextPlayer.displayName}`;
+      if (nextUpText) nextUpText.innerText = `Kolejny: ${nextPlayer.displayName}`;
 
       const targetBase = activePlayer.rotation || 0;
       const prevBase = gameState.lastActivePlayerRotationBase !== undefined ? gameState.lastActivePlayerRotationBase : targetBase;
@@ -1589,13 +1577,12 @@
       gameState.lastActivePlayerRotationBase = targetBase;
 
       if (card) {
-        card.className = "glass-panel rounded-3xl p-4 sm:p-7 text-center relative overflow-hidden player-card-glow border-2 max-w-xl mx-auto w-full flex items-center justify-center transition-all duration-300";
         card.style.borderColor = activePlayer.colorHex;
         card.style.backgroundColor = `${activePlayer.colorHex}18`;
         card.style.boxShadow = `0 0 35px 2px ${activePlayer.colorHex}44`;
       }
 
-      applyActiveRotationTransform();
+      applyInPlaceOrientation();
 
       if (nextTurnBtn) {
         nextTurnBtn.style.backgroundColor = activePlayer.colorHex;
@@ -1617,12 +1604,12 @@
       const matchText = document.getElementById('matchDurationText');
       if (matchText) {
         if (gameState.isUnlimitedGameDuration) {
-          matchText.innerText = 'Mecz: Bez limitu';
+          matchText.innerText = 'Bez limitu';
         } else {
           const totalSecs = gameState.remainingGameSeconds;
           const mins = Math.floor(totalSecs / 60);
           const secs = totalSecs % 60;
-          matchText.innerText = `Mecz: ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+          matchText.innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
         }
       }
 
@@ -1781,11 +1768,6 @@
       bindReliableTap(document.getElementById('nextTurnBtn'), () => nextTurn());
       bindReliableTap(document.getElementById('chessP1Card'), () => handleChessCardClick(0));
       bindReliableTap(document.getElementById('chessP2Card'), () => handleChessCardClick(1));
-      window.addEventListener('resize', () => {
-        if (!document.getElementById('gameView').classList.contains('hidden')) {
-          applyActiveRotationTransform();
-        }
-      });
     });
   </script>
 </body>
