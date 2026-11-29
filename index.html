@@ -462,14 +462,14 @@
       </div>
     </section>
 
-    <!-- STANDARD GAME PLAY VIEW (SQUARE MIDDLE ZONE + SMALLER CORNER SQUARES) -->
-    <section id="gameView" class="w-full max-w-sm mx-auto hidden animate-fade-in">
+    <!-- STANDARD GAME PLAY VIEW -->
+    <section id="gameView" class="w-full max-w-md mx-auto hidden animate-fade-in">
       <div id="activePlayerCard" class="flex flex-col items-center gap-3 w-full">
         
-        <!-- SEKCJA 1: Dwa mniejsze kwadratowe pola z rundą i czasem gry -->
-        <div class="grid grid-cols-2 gap-3 w-48 sm:w-52">
-          <!-- Kwadrat 1: Runda i Tura -->
-          <div id="roundSquareTile" class="game-sub-box player-colored-box aspect-square w-full rounded-2xl p-2 flex items-center justify-center overflow-hidden">
+        <!-- SEKCJA 1: Dwa małe kwadratowe pola rozsunięte po górnych narożnikach -->
+        <div class="flex items-center justify-between w-full">
+          <!-- Lewy narożnik: Runda i Tura -->
+          <div id="roundSquareTile" class="game-sub-box player-colored-box w-20 h-20 sm:w-24 sm:h-24 rounded-2xl p-1.5 flex items-center justify-center overflow-hidden flex-shrink-0">
             <div class="orient-item flex flex-col items-center justify-center text-center">
               <span class="player-colored-label text-[9px] font-bold uppercase tracking-widest opacity-80">Runda</span>
               <span id="turnCounterBadge" class="player-colored-text text-xs sm:text-sm font-black mt-0.5 leading-tight">
@@ -478,10 +478,10 @@
             </div>
           </div>
 
-          <!-- Kwadrat 2: Czas meczu -->
-          <div id="matchSquareTile" class="game-sub-box player-colored-box aspect-square w-full rounded-2xl p-2 flex items-center justify-center overflow-hidden">
+          <!-- Prawy narożnik: Czas meczu -->
+          <div id="matchSquareTile" class="game-sub-box player-colored-box w-20 h-20 sm:w-24 sm:h-24 rounded-2xl p-1.5 flex items-center justify-center overflow-hidden flex-shrink-0">
             <div class="orient-item flex flex-col items-center justify-center text-center">
-              <span class="player-colored-label text-[9px] font-bold uppercase tracking-widest flex items-center gap-1 opacity-80">
+              <span class="player-colored-label text-[9px] font-bold uppercase tracking-widest flex items-center gap-0.5 opacity-80">
                 <i class="fa-solid fa-clock text-[8px]"></i> Mecz
               </span>
               <span id="matchDurationText" class="player-colored-text text-xs sm:text-sm font-black mt-0.5 leading-tight">
@@ -491,42 +491,48 @@
           </div>
         </div>
 
-        <!-- SEKCJA 2: Kwadratowe środkowe pole ze stoperem i nazwą gracza (w całości aktywne) -->
-        <div id="middleActiveZone" class="tap-zone game-sub-box player-colored-box aspect-square w-full rounded-3xl p-4 sm:p-5 flex items-center justify-center relative overflow-hidden cursor-pointer active:scale-[0.99] transition-transform" title="Dotknij dowolne miejsce w tym polu, aby zakończyć turę">
-          <div class="orient-item flex flex-col items-center justify-center text-center w-full h-full pointer-events-none">
-            <h2 id="activePlayerName" class="player-colored-text text-xl sm:text-3xl font-black tracking-tight leading-tight truncate max-w-[90%]">
+        <!-- SEKCJA 2: Powiększone kwadratowe środkowe pole (stały okrąg, kolejny gracz pod okręgiem) -->
+        <div id="middleActiveZone" class="tap-zone game-sub-box player-colored-box aspect-square w-full rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-between relative overflow-hidden cursor-pointer active:scale-[0.99] transition-transform" title="Dotknij dowolne miejsce w tym polu, aby zakończyć turę">
+          <!-- Nazwa aktywnego gracza u góry -->
+          <div class="orient-item w-full text-center pointer-events-none">
+            <h2 id="activePlayerName" class="player-colored-text text-2xl sm:text-4xl font-black tracking-tight leading-tight truncate mx-auto max-w-[92%]">
               Gracz 1
             </h2>
-            <p id="nextUpText" class="player-colored-label text-[11px] font-semibold mt-0.5 opacity-75">
+          </div>
+
+          <!-- Stały okrąg stopera w niezmiennym położeniu -->
+          <div class="relative w-44 h-44 sm:w-56 sm:h-56 flex items-center justify-center pointer-events-none flex-shrink-0">
+            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="43" stroke="currentColor" stroke-width="5.5" class="text-slate-700/40" fill="transparent" />
+              <circle id="timerProgressCircle" cx="50" cy="50" r="43" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" class="timer-ring-circle text-amber-500" fill="transparent" stroke-dasharray="270.18" stroke-dashoffset="0" />
+            </svg>
+
+            <div class="orient-item absolute inset-0 flex flex-col items-center justify-center">
+              <span id="timeDisplay" class="player-colored-text text-5xl sm:text-7xl font-black font-mono tracking-tighter leading-none">40</span>
+              <span class="player-colored-label text-xs sm:text-sm font-bold uppercase tracking-widest mt-1.5 opacity-80">sek</span>
+            </div>
+          </div>
+
+          <!-- Kolejny gracz pod okręgiem -->
+          <div class="orient-item w-full text-center pointer-events-none">
+            <p id="nextUpText" class="player-colored-label text-xs sm:text-sm font-semibold opacity-75">
               Kolejny: -
             </p>
-
-            <div class="relative w-36 h-36 sm:w-44 sm:h-44 mt-2 flex items-center justify-center">
-              <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="42" stroke="currentColor" stroke-width="6" class="text-slate-700/40" fill="transparent" />
-                <circle id="timerProgressCircle" cx="50" cy="50" r="42" stroke="currentColor" stroke-width="6" stroke-linecap="round" class="timer-ring-circle text-amber-500" fill="transparent" stroke-dasharray="263.89" stroke-dashoffset="0" />
-              </svg>
-
-              <div class="absolute flex flex-col items-center justify-center">
-                <span id="timeDisplay" class="player-colored-text text-4xl sm:text-5xl font-black font-mono tracking-tighter">40</span>
-                <span class="player-colored-label text-[10px] font-bold uppercase tracking-widest mt-0.5 opacity-80">sek</span>
-              </div>
-            </div>
           </div>
         </div>
 
-        <!-- SEKCJA 3: Dwa mniejsze kwadratowe przyciski (Pauza i Zakończenie gry) -->
-        <div class="grid grid-cols-2 gap-3 w-48 sm:w-52">
-          <!-- Kwadrat 3: Pauza -->
-          <button id="pauseBtn" onclick="togglePause()" class="game-sub-box player-colored-box aspect-square w-full rounded-2xl font-bold flex items-center justify-center p-2 transition active:scale-95 overflow-hidden">
+        <!-- SEKCJA 3: Dwa małe kwadratowe przyciski rozsunięte po dolnych narożnikach -->
+        <div class="flex items-center justify-between w-full">
+          <!-- Lewy dolny narożnik: Pauza -->
+          <button id="pauseBtn" onclick="togglePause()" class="game-sub-box player-colored-box w-20 h-20 sm:w-24 sm:h-24 rounded-2xl font-bold flex items-center justify-center p-1.5 transition active:scale-95 overflow-hidden flex-shrink-0">
             <div class="orient-item flex flex-col items-center justify-center gap-1 text-center">
               <i id="pauseIcon" class="player-colored-text fa-solid fa-pause text-lg sm:text-xl"></i>
               <span id="pauseText" class="player-colored-text text-[10px] sm:text-xs font-extrabold uppercase tracking-wide leading-tight">Pauza</span>
             </div>
           </button>
 
-          <!-- Kwadrat 4: Zakończenie gry -->
-          <button id="finishGameSquareBtn" onclick="finishGameSession()" class="game-sub-box player-colored-box aspect-square w-full rounded-2xl font-bold flex items-center justify-center p-2 transition active:scale-95 overflow-hidden">
+          <!-- Prawy dolny narożnik: Zakończenie gry -->
+          <button id="finishGameSquareBtn" onclick="finishGameSession()" class="game-sub-box player-colored-box w-20 h-20 sm:w-24 sm:h-24 rounded-2xl font-bold flex items-center justify-center p-1.5 transition active:scale-95 overflow-hidden flex-shrink-0">
             <div class="orient-item flex flex-col items-center justify-center gap-1 text-center">
               <i class="player-colored-text fa-solid fa-flag-checkered text-lg sm:text-xl"></i>
               <span class="player-colored-text text-[10px] sm:text-xs font-extrabold uppercase tracking-wide leading-tight">Koniec<br>gry</span>
@@ -720,7 +726,7 @@
   </div>
 
   <footer class="footer-bar w-full text-center py-3 text-xs border-t transition-colors duration-300">
-    Created by ToMi with AI · wersja 1.5.3
+    Created by ToMi with AI · wersja 1.5.5
   </footer>
 
   <script>
@@ -1641,7 +1647,7 @@
       }
 
       if (circle) {
-        const maxOffset = 263.89;
+        const maxOffset = 270.18;
         const progress = Math.max(0, gameState.remainingTime) / gameState.turnDuration;
         const offset = maxOffset - (progress * maxOffset);
         circle.style.strokeDashoffset = offset;
@@ -1649,13 +1655,13 @@
         if (gameState.remainingTime <= 5) {
           circle.style.stroke = '#ef4444';
           if (timeDisplay) {
-            timeDisplay.className = 'text-4xl sm:text-5xl font-black font-mono tracking-tighter text-red-500 animate-pulse';
+            timeDisplay.className = 'text-5xl sm:text-7xl font-black font-mono tracking-tighter leading-none text-red-500 animate-pulse';
             timeDisplay.style.color = '#ef4444';
           }
         } else {
           circle.style.stroke = activePlayer.colorHex;
           if (timeDisplay) {
-            timeDisplay.className = 'player-colored-text text-4xl sm:text-5xl font-black font-mono tracking-tighter';
+            timeDisplay.className = 'player-colored-text text-5xl sm:text-7xl font-black font-mono tracking-tighter leading-none';
             timeDisplay.style.color = activePlayer.colorHex;
           }
         }
