@@ -335,15 +335,22 @@
     }
 
     .draggable-player-dot {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      margin-left: -14px;
+      margin-top: -14px;
+      border-radius: 9999px;
       touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
       cursor: grab;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      transition: box-shadow 0.15s ease;
     }
     .draggable-player-dot:active,
     .draggable-player-dot.dragging {
       cursor: grabbing;
-      transform: translate(-50%, -50%) scale(1.25);
-      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.45), 0 8px 18px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.5), 0 8px 18px rgba(0, 0, 0, 0.55);
       z-index: 30;
     }
   </style>
@@ -802,7 +809,7 @@
   </div>
 
   <footer id="appFooter" class="footer-bar w-full text-center py-2.5 text-xs border-t transition-colors duration-300">
-    Created by ToMi with AI · wersja 1.6.1
+    Created by ToMi with AI · wersja 1.6.2
   </footer>
 
   <script>
@@ -849,6 +856,10 @@
     let tempAdvancedPlayers = [];
     let draggedPlayerIndex = null;
     let synth = null;
+
+    const TABLE_PREVIEW_SIZE = 192;
+    const TABLE_PREVIEW_CENTER = TABLE_PREVIEW_SIZE / 2;
+    const TABLE_PREVIEW_RADIUS = 72;
 
     function updateResponsiveSquareSizes() {
       const gameView = document.getElementById('gameView');
@@ -1020,8 +1031,8 @@
     function openAdvancedPlayersModal() {
       tempAdvancedPlayers = JSON.parse(JSON.stringify(gameState.players));
       draggedPlayerIndex = null;
-      renderAdvancedPlayersModalContent();
       document.getElementById('advancedPlayersModal').classList.remove('hidden');
+      renderAdvancedPlayersModalContent();
     }
 
     function closeAdvancedPlayersModal() {
@@ -1049,23 +1060,17 @@
       const dx = clientX - centerX;
       const dy = clientY - centerY;
 
-      // 0° jest na dole (dy > 0, dx = 0), kąty rosną zgodnie z ruchem wskazówek zegara (w lewo -> w górę -> w prawo)
+      // 0° na dole (dy > 0, dx = 0), kąty rosną zgodnie z ruchem wskazówek zegara
       let deg = (Math.atan2(-dx, dy) * 180) / Math.PI;
       if (deg < 0) deg += 360;
 
-      const snapped = Math.round(deg / 15) * 15 % 360;
-      return snapped;
+      return (Math.round(deg / 15) * 15) % 360;
     }
 
     function updateAdvancedModalVisuals() {
       const listContainer = document.getElementById('advancedPlayersList');
       const dotsContainer = document.getElementById('tablePreviewDots');
       if (!listContainer || !dotsContainer) return;
-
-      const container = document.getElementById('tablePreviewContainer');
-      const size = container ? container.clientWidth : 192;
-      const center = size / 2;
-      const radius = Math.max(40, center - 28);
 
       tempAdvancedPlayers.forEach((player, index) => {
         const displayName = player.name && player.name.trim() !== '' ? player.name.trim() : `Gracz ${index + 1}`;
@@ -1102,15 +1107,15 @@
         }
 
         const rad = ((player.rotation + 90) * Math.PI) / 180;
-        const cx = center + radius * Math.cos(rad);
-        const cy = center + radius * Math.sin(rad);
+        const cx = TABLE_PREVIEW_CENTER + TABLE_PREVIEW_RADIUS * Math.cos(rad);
+        const cy = TABLE_PREVIEW_CENTER + TABLE_PREVIEW_RADIUS * Math.sin(rad);
 
         let dot = dotsContainer.querySelector(`[data-dot-index="${index}"]`);
         if (!dot) {
           dot = document.createElement('button');
           dot.type = 'button';
           dot.dataset.dotIndex = index;
-          dot.className = 'draggable-player-dot absolute w-7 h-7 rounded-full border-2 border-slate-900 shadow-lg flex items-center justify-center text-xs font-black text-slate-950';
+          dot.className = 'draggable-player-dot border-2 border-slate-900 shadow-lg flex items-center justify-center text-xs font-black text-slate-950';
           dot.title = `Przeciągnij znacznik: ${displayName}`;
           dot.innerText = index + 1;
 
@@ -1118,32 +1123,8 @@
             e.preventDefault();
             e.stopPropagation();
             draggedPlayerIndex = index;
-            dot.setPointerCapture(e.pointerId);
             dot.classList.add('dragging');
           });
-
-          dot.addEventListener('pointermove', (e) => {
-            if (draggedPlayerIndex !== index) return;
-            e.preventDefault();
-            const newAngle = calculateAngleFromPointer(e.clientX, e.clientY);
-            if (tempAdvancedPlayers[index].rotation !== newAngle) {
-              tempAdvancedPlayers[index].rotation = newAngle;
-              updateAdvancedModalVisuals();
-            }
-          });
-
-          const releaseDrag = (e) => {
-            if (draggedPlayerIndex === index) {
-              draggedPlayerIndex = null;
-              dot.classList.remove('dragging');
-              if (dot.hasPointerCapture && dot.hasPointerCapture(e.pointerId)) {
-                dot.releasePointerCapture(e.pointerId);
-              }
-            }
-          };
-
-          dot.addEventListener('pointerup', releaseDrag);
-          dot.addEventListener('pointercancel', releaseDrag);
 
           dotsContainer.appendChild(dot);
         }
@@ -1992,12 +1973,35 @@
       initZoomAndTouchGuards();
       renderSetupPlayerList();
       updateResponsiveSquareSizes();
+
       window.addEventListener('resize', () => {
         updateResponsiveSquareSizes();
         if (!document.getElementById('advancedPlayersModal').classList.contains('hidden')) {
           updateAdvancedModalVisuals();
         }
       });
+
+      window.addEventListener('pointermove', (e) => {
+        if (draggedPlayerIndex === null) return;
+        e.preventDefault();
+        const newAngle = calculateAngleFromPointer(e.clientX, e.clientY);
+        if (tempAdvancedPlayers[draggedPlayerIndex] && tempAdvancedPlayers[draggedPlayerIndex].rotation !== newAngle) {
+          tempAdvancedPlayers[draggedPlayerIndex].rotation = newAngle;
+          updateAdvancedModalVisuals();
+        }
+      }, { passive: false });
+
+      const stopDragging = () => {
+        if (draggedPlayerIndex !== null) {
+          const activeDot = document.querySelector(`[data-dot-index="${draggedPlayerIndex}"]`);
+          if (activeDot) activeDot.classList.remove('dragging');
+          draggedPlayerIndex = null;
+        }
+      };
+
+      window.addEventListener('pointerup', stopDragging);
+      window.addEventListener('pointercancel', stopDragging);
+
       bindReliableTap(document.getElementById('middleActiveZone'), () => nextTurn());
       bindReliableTap(document.getElementById('chessP1Card'), () => handleChessCardClick(0));
       bindReliableTap(document.getElementById('chessP2Card'), () => handleChessCardClick(1));
