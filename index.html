@@ -71,6 +71,46 @@
       flex: 0 0 var(--corner-size);
     }
 
+    .corner-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      width: 100%;
+      height: 100%;
+      gap: 4px;
+    }
+
+    .corner-label {
+      font-size: 10px;
+      line-height: 1.1;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.85;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .corner-value {
+      font-size: 13px;
+      line-height: 1.15;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+
+    @media (min-width: 640px) {
+      .corner-label {
+        font-size: 11px;
+      }
+      .corner-value {
+        font-size: 15px;
+      }
+    }
+
     .middle-square-zone {
       width: var(--middle-size);
       height: var(--middle-size);
@@ -267,16 +307,18 @@
       border-radius: 9999px;
     }
 
-    /* Indywidualna rotacja elementów w miejscu bez zmiany wielkości */
+    /* Obrót wokół własnej osi bez zmiany położenia */
     .orient-item {
       transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
       transform-origin: center center;
       will-change: transform;
     }
 
-    .orient-group {
+    .ring-spin-axis {
+      width: 100%;
+      height: 100%;
       transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
-      transform-origin: center center;
+      transform-origin: 50% 50%;
       will-change: transform;
     }
 
@@ -494,9 +536,9 @@
         <div class="flex items-center justify-between w-full">
           <!-- Lewy narożnik: Runda i Tura -->
           <div id="roundSquareTile" class="game-sub-box player-colored-box corner-square-tile rounded-2xl sm:rounded-3xl p-2 flex items-center justify-center overflow-hidden">
-            <div class="orient-item flex flex-col items-center justify-center text-center w-full h-full">
-              <span class="player-colored-label text-[10px] sm:text-xs font-extrabold uppercase tracking-widest opacity-80">Runda</span>
-              <span id="turnCounterBadge" class="player-colored-text text-sm sm:text-base font-black mt-0.5 leading-tight">
+            <div class="orient-item corner-content">
+              <span class="player-colored-label corner-label">Runda</span>
+              <span id="turnCounterBadge" class="player-colored-text corner-value">
                 1 • Tura #1
               </span>
             </div>
@@ -504,57 +546,61 @@
 
           <!-- Prawy narożnik: Czas meczu -->
           <div id="matchSquareTile" class="game-sub-box player-colored-box corner-square-tile rounded-2xl sm:rounded-3xl p-2 flex items-center justify-center overflow-hidden">
-            <div class="orient-item flex flex-col items-center justify-center text-center w-full h-full">
-              <span class="player-colored-label text-[10px] sm:text-xs font-extrabold uppercase tracking-widest flex items-center gap-1 opacity-80">
+            <div class="orient-item corner-content">
+              <span class="player-colored-label corner-label">
                 <i class="fa-solid fa-clock text-[9px]"></i> Mecz
               </span>
-              <span id="matchDurationText" class="player-colored-text text-sm sm:text-base font-black mt-0.5 leading-tight">
+              <span id="matchDurationText" class="player-colored-text corner-value">
                 Bez limitu
               </span>
             </div>
           </div>
         </div>
 
-        <!-- SEKCJA 2: Kwadratowe środkowe pole (stała wielkość okręgu i czcionek przy obrocie) -->
-        <div id="middleActiveZone" class="tap-zone game-sub-box player-colored-box middle-square-zone rounded-3xl p-2.5 sm:p-4 flex items-center justify-center relative overflow-hidden cursor-pointer active:scale-[0.99] transition-transform" title="Dotknij dowolne miejsce w tym polu, aby zakończyć turę">
-          <div id="playerMiddleOrientGroup" class="orient-group flex flex-col items-center justify-center text-center w-full pointer-events-none">
-            <h2 id="activePlayerName" class="player-colored-text text-3xl sm:text-4xl font-black tracking-tight leading-none truncate max-w-[96%]">
-              Gracz 1
-            </h2>
+        <!-- SEKCJA 2: Kwadratowe środkowe pole (okrąg kręci się wokół własnej osi bez zmiany położenia) -->
+        <div id="middleActiveZone" class="tap-zone game-sub-box player-colored-box middle-square-zone rounded-3xl p-2.5 sm:p-4 flex flex-col items-center justify-between relative overflow-hidden cursor-pointer active:scale-[0.99] transition-transform" title="Dotknij dowolne miejsce w tym polu, aby zakończyć turę">
+          <h2 id="activePlayerName" class="player-colored-text text-3xl sm:text-4xl font-black tracking-tight leading-none truncate max-w-[96%] pointer-events-none z-10">
+            Gracz 1
+          </h2>
 
-            <div class="relative w-56 h-56 sm:w-72 sm:h-72 my-1 flex items-center justify-center flex-shrink-0">
+          <div class="relative w-56 h-56 sm:w-72 sm:h-72 my-1 flex items-center justify-center flex-shrink-0 pointer-events-none">
+            <div id="timerRingSpinContainer" class="ring-spin-axis flex items-center justify-center">
               <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
                 <circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="5.5" class="text-slate-700/40" fill="transparent" />
                 <circle id="timerProgressCircle" cx="50" cy="50" r="44" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" class="timer-ring-circle text-amber-500" fill="transparent" stroke-dasharray="276.46" stroke-dashoffset="0" />
               </svg>
-
-              <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span id="timeDisplay" class="player-colored-text text-6xl sm:text-7xl font-black font-mono tracking-tighter leading-none">40</span>
-                <span class="player-colored-label text-xs sm:text-sm font-bold uppercase tracking-widest mt-1 opacity-80">sek</span>
-              </div>
             </div>
 
-            <p id="nextUpText" class="player-colored-label text-sm sm:text-base font-bold leading-none opacity-80">
-              Kolejny: -
-            </p>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="timeDisplay" class="player-colored-text text-6xl sm:text-7xl font-black font-mono tracking-tighter leading-none">40</span>
+              <span class="player-colored-label text-xs sm:text-sm font-bold uppercase tracking-widest mt-1 opacity-80">sek</span>
+            </div>
           </div>
+
+          <p id="nextUpText" class="player-colored-label text-sm sm:text-base font-bold leading-none opacity-80 pointer-events-none z-10">
+            Kolejny: -
+          </p>
         </div>
 
         <!-- SEKCJA 3: Dwa duże kwadratowe przyciski rozsunięte po dolnych narożnikach -->
         <div class="flex items-center justify-between w-full">
           <!-- Lewy dolny narożnik: Pauza -->
           <button id="pauseBtn" onclick="togglePause()" class="game-sub-box player-colored-box corner-square-tile rounded-2xl sm:rounded-3xl font-bold flex items-center justify-center p-2 transition active:scale-95 overflow-hidden">
-            <div class="orient-item flex flex-col items-center justify-center gap-1 text-center w-full h-full">
-              <i id="pauseIcon" class="player-colored-text fa-solid fa-pause text-xl sm:text-2xl"></i>
-              <span id="pauseText" class="player-colored-text text-xs sm:text-sm font-black uppercase tracking-wide leading-tight">Pauza</span>
+            <div class="orient-item corner-content">
+              <span class="player-colored-label corner-label">
+                <i id="pauseIcon" class="player-colored-text fa-solid fa-pause text-xs sm:text-sm"></i>
+              </span>
+              <span id="pauseText" class="player-colored-text corner-value">Pauza</span>
             </div>
           </button>
 
           <!-- Prawy dolny narożnik: Zakończenie gry -->
           <button id="finishGameSquareBtn" onclick="finishGameSession()" class="game-sub-box player-colored-box corner-square-tile rounded-2xl sm:rounded-3xl font-bold flex items-center justify-center p-2 transition active:scale-95 overflow-hidden">
-            <div class="orient-item flex flex-col items-center justify-center gap-1 text-center w-full h-full">
-              <i class="player-colored-text fa-solid fa-flag-checkered text-xl sm:text-2xl"></i>
-              <span class="player-colored-text text-xs sm:text-sm font-black uppercase tracking-wide leading-tight">Koniec<br>gry</span>
+            <div class="orient-item corner-content">
+              <span class="player-colored-label corner-label">
+                <i class="player-colored-text fa-solid fa-flag-checkered text-xs sm:text-sm"></i>
+              </span>
+              <span class="player-colored-text corner-value">Koniec gry</span>
             </div>
           </button>
         </div>
@@ -745,7 +791,7 @@
   </div>
 
   <footer id="appFooter" class="footer-bar w-full text-center py-2.5 text-xs border-t transition-colors duration-300">
-    Created by ToMi with AI · wersja 1.5.8
+    Created by ToMi with AI · wersja 1.5.9
   </footer>
 
   <script>
@@ -806,11 +852,9 @@
       const availHeight = Math.max(360, viewportH - headerHeight - footerHeight - 16);
       const gap = viewportW >= 640 ? 12 : 10;
 
-      // Środkowy kwadrat mieści się w dostępnej szerokości oraz zostawia miejsce na dwa rzędy kwadratów narożnych
       const maxMiddleByHeight = Math.max(180, availHeight - 2 * gap - 156);
       const middleSize = Math.min(availWidth, maxMiddleByHeight, 440);
 
-      // Kwadraty narożne wykorzystują maksymalny dostępny obszar pionowy i poziomy
       const remainingVertical = Math.max(76, (availHeight - middleSize - 2 * gap) / 2);
       const remainingHorizontal = Math.max(76, (availWidth - middleSize - 2 * gap) / 2);
       const cornerSize = Math.floor(Math.max(80, Math.min(remainingVertical, remainingHorizontal * 1.35, 165)));
@@ -1464,7 +1508,7 @@
 
       if (gameState.isTimerRunning) {
         if (pauseIcon) {
-          pauseIcon.className = 'player-colored-text fa-solid fa-pause text-xl sm:text-2xl';
+          pauseIcon.className = 'player-colored-text fa-solid fa-pause text-xs sm:text-sm';
           pauseIcon.style.color = activeColor;
         }
         if (pauseText) {
@@ -1475,7 +1519,7 @@
         if (chessPauseText) chessPauseText.innerText = 'Pauza';
       } else {
         if (pauseIcon) {
-          pauseIcon.className = 'player-colored-text fa-solid fa-play text-xl sm:text-2xl';
+          pauseIcon.className = 'player-colored-text fa-solid fa-play text-xs sm:text-sm';
           pauseIcon.style.color = activeColor;
         }
         if (pauseText) {
@@ -1623,9 +1667,9 @@
         el.style.transform = `rotate(${angle}deg)`;
       });
 
-      const middleGroup = document.getElementById('playerMiddleOrientGroup');
-      if (middleGroup) {
-        middleGroup.style.transform = `rotate(${angle}deg)`;
+      const ringSpin = document.getElementById('timerRingSpinContainer');
+      if (ringSpin) {
+        ringSpin.style.transform = `rotate(${angle}deg)`;
       }
     }
 
@@ -1660,7 +1704,7 @@
       const nextUpText = document.getElementById('nextUpText');
 
       if (nameEl) nameEl.innerText = activePlayer.displayName;
-      if (turnBadge) turnBadge.innerText = `${gameState.roundNumber} • Tura #${gameState.totalTurnsCount}`;
+      if (turnBadge) turnBadge.innerText = `${gameState.roundNumber} • #${gameState.totalTurnsCount}`;
 
       const nextPlayer = gameState.players[(gameState.activePlayerIndex + 1) % gameState.players.length];
       if (nextUpText) nextUpText.innerText = `Kolejny: ${nextPlayer.displayName}`;
