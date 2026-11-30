@@ -369,18 +369,18 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button id="soundToggleBtn" onclick="toggleSound()" class="theme-btn-bg px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition flex items-center gap-2 text-sm border border-slate-700 h-[38px]">
-          <i id="soundIcon" class="fa-solid fa-volume-xmark text-amber-400"></i>
-          <span class="hidden sm:inline text-xs font-semibold">Dźwięk</span>
+        <button id="soundToggleBtn" onclick="toggleSound()" class="theme-btn-bg px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-all duration-300 flex items-center gap-2 text-sm border border-slate-700 h-[38px]">
+          <i id="soundIcon" class="fa-solid fa-volume-xmark text-amber-400 transition-colors duration-300"></i>
+          <span id="soundText" class="hidden sm:inline text-xs font-semibold transition-colors duration-300">Dźwięk</span>
         </button>
 
-        <button id="themeToggleBtn" onclick="toggleTheme()" class="theme-btn-bg px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5 text-sm border border-slate-700 h-[38px]" title="Przełącz motyw (Jasny / Ciemny)">
-          <i id="themeIcon" class="fa-solid fa-sun text-amber-400 text-base"></i>
-          <span id="themeText" class="hidden sm:inline text-xs font-semibold">Jasny</span>
+        <button id="themeToggleBtn" onclick="toggleTheme()" class="theme-btn-bg px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-all duration-300 flex items-center justify-center gap-1.5 text-sm border border-slate-700 h-[38px]" title="Przełącz motyw (Jasny / Ciemny)">
+          <i id="themeIcon" class="fa-solid fa-sun text-amber-400 text-base transition-colors duration-300"></i>
+          <span id="themeText" class="hidden sm:inline text-xs font-semibold transition-colors duration-300">Jasny</span>
         </button>
 
-        <button id="infoModalBtn" onclick="openInfoModal()" class="theme-btn-bg px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-amber-400 transition flex items-center justify-center text-sm border border-slate-700 h-[38px]" title="Informacje i Instrukcja">
-          <i class="fa-solid fa-circle-info text-amber-400 text-base"></i>
+        <button id="infoModalBtn" onclick="openInfoModal()" class="theme-btn-bg px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-amber-400 transition-all duration-300 flex items-center justify-center text-sm border border-slate-700 h-[38px]" title="Informacje i Instrukcja">
+          <i id="infoIcon" class="fa-solid fa-circle-info text-amber-400 text-base transition-colors duration-300"></i>
         </button>
       </div>
     </div>
@@ -809,7 +809,7 @@
   </div>
 
   <footer id="appFooter" class="footer-bar w-full text-center py-2.5 text-xs border-t transition-all duration-300">
-    Created by ToMi with AI · wersja 1.6.3
+    Created by ToMi with AI · wersja 1.6.4
   </footer>
 
   <script>
@@ -981,15 +981,70 @@
       }
     }
 
+    function updateHeaderActionIconsStyle(colorHex = null) {
+      const buttons = [
+        document.getElementById('soundToggleBtn'),
+        document.getElementById('themeToggleBtn'),
+        document.getElementById('infoModalBtn')
+      ];
+      const icons = [
+        document.getElementById('soundIcon'),
+        document.getElementById('themeIcon'),
+        document.getElementById('infoIcon')
+      ];
+      const labels = [
+        document.getElementById('soundText'),
+        document.getElementById('themeText')
+      ];
+
+      if (!colorHex) {
+        buttons.forEach(btn => {
+          if (!btn) return;
+          btn.style.borderColor = '';
+          btn.style.backgroundColor = '';
+          btn.style.boxShadow = '';
+          btn.style.color = '';
+        });
+        icons.forEach(icon => {
+          if (!icon) return;
+          icon.style.color = '';
+        });
+        labels.forEach(lbl => {
+          if (!lbl) return;
+          lbl.style.color = '';
+        });
+        return;
+      }
+
+      buttons.forEach(btn => {
+        if (!btn) return;
+        btn.style.borderColor = `${colorHex}99`;
+        btn.style.backgroundColor = `${colorHex}1f`;
+        btn.style.boxShadow = `0 0 12px -3px ${colorHex}66`;
+        btn.style.color = colorHex;
+      });
+      icons.forEach(icon => {
+        if (!icon) return;
+        icon.style.color = colorHex;
+      });
+      labels.forEach(lbl => {
+        if (!lbl) return;
+        lbl.style.color = colorHex;
+      });
+    }
+
     function toggleSound() {
       gameState.soundEnabled = !gameState.soundEnabled;
       const soundIcon = document.getElementById('soundIcon');
       if (gameState.soundEnabled) {
-        soundIcon.className = 'fa-solid fa-volume-xmark text-amber-400';
+        soundIcon.className = 'fa-solid fa-volume-xmark text-amber-400 transition-colors duration-300';
         showToast('Dźwięk włączony');
       } else {
-        soundIcon.className = 'fa-solid fa-volume-high text-amber-400';
+        soundIcon.className = 'fa-solid fa-volume-high text-amber-400 transition-colors duration-300';
         showToast('Dźwięk wyciszony');
+      }
+      if (!document.getElementById('gameView').classList.contains('hidden')) {
+        applyChromePlayerColors(getActivePlayer().colorHex);
       }
     }
 
@@ -1002,14 +1057,14 @@
         gameState.theme = 'light';
         body.classList.remove('dark-theme');
         body.classList.add('light-theme');
-        icon.className = 'fa-solid fa-moon text-indigo-500 text-base';
+        icon.className = 'fa-solid fa-moon text-indigo-500 text-base transition-colors duration-300';
         text.innerText = 'Ciemny';
         showToast('Przełączono na motyw jasny');
       } else {
         gameState.theme = 'dark';
         body.classList.remove('light-theme');
         body.classList.add('dark-theme');
-        icon.className = 'fa-solid fa-sun text-amber-400 text-base';
+        icon.className = 'fa-solid fa-sun text-amber-400 text-base transition-colors duration-300';
         text.innerText = 'Jasny';
         showToast('Przełączono na motyw ciemny');
       }
@@ -1045,6 +1100,7 @@
       if (titleText) {
         titleText.style.color = '';
       }
+      updateHeaderActionIconsStyle(null);
     }
 
     function applyChromePlayerColors(colorHex) {
@@ -1070,6 +1126,7 @@
       if (titleText) {
         titleText.style.color = colorHex;
       }
+      updateHeaderActionIconsStyle(colorHex);
     }
 
     function openInfoModal() {
