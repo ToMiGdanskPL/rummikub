@@ -357,14 +357,14 @@
 </head>
 <body class="dark-theme min-h-full flex flex-col justify-between overflow-x-hidden select-none">
 
-  <header id="appHeader" class="header-bar w-full border-b px-4 py-3 sticky top-0 z-40 backdrop-blur-md transition-colors duration-300">
+  <header id="appHeader" class="header-bar w-full border-b px-4 py-3 sticky top-0 z-40 backdrop-blur-md transition-all duration-300">
     <div class="max-w-4xl mx-auto flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-red-600 flex items-center justify-center text-slate-950 font-black text-lg shadow-md border border-amber-300/30">
+        <div id="headerLogoBadge" class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-red-600 flex items-center justify-center text-slate-950 font-black text-lg shadow-md border border-amber-300/30 transition-all duration-300">
           RT
         </div>
         <div>
-          <h1 class="header-title font-bold text-lg leading-tight tracking-wide text-white">Rummikub Timer</h1>
+          <h1 id="headerTitleText" class="header-title font-bold text-lg leading-tight tracking-wide text-white transition-colors duration-300">Rummikub Timer</h1>
         </div>
       </div>
 
@@ -808,8 +808,8 @@
     <span id="toastMsg" class="text-sm font-medium">Powiadomienie</span>
   </div>
 
-  <footer id="appFooter" class="footer-bar w-full text-center py-2.5 text-xs border-t transition-colors duration-300">
-    Created by ToMi with AI · wersja 1.6.2
+  <footer id="appFooter" class="footer-bar w-full text-center py-2.5 text-xs border-t transition-all duration-300">
+    Created by ToMi with AI · wersja 1.6.3
   </footer>
 
   <script>
@@ -1017,6 +1017,58 @@
       renderSetupPlayerList();
       if (!document.getElementById('gameView').classList.contains('hidden')) {
         applyPlayerColors(getActivePlayer().colorHex);
+      } else {
+        resetChromePlayerColors();
+      }
+    }
+
+    function resetChromePlayerColors() {
+      const header = document.getElementById('appHeader');
+      const footer = document.getElementById('appFooter');
+      const logoBadge = document.getElementById('headerLogoBadge');
+      const titleText = document.getElementById('headerTitleText');
+
+      if (header) {
+        header.style.borderColor = '';
+        header.style.boxShadow = '';
+      }
+      if (footer) {
+        footer.style.borderColor = '';
+        footer.style.color = '';
+        footer.style.boxShadow = '';
+      }
+      if (logoBadge) {
+        logoBadge.style.background = '';
+        logoBadge.style.borderColor = '';
+        logoBadge.style.boxShadow = '';
+      }
+      if (titleText) {
+        titleText.style.color = '';
+      }
+    }
+
+    function applyChromePlayerColors(colorHex) {
+      const header = document.getElementById('appHeader');
+      const footer = document.getElementById('appFooter');
+      const logoBadge = document.getElementById('headerLogoBadge');
+      const titleText = document.getElementById('headerTitleText');
+
+      if (header) {
+        header.style.borderColor = `${colorHex}88`;
+        header.style.boxShadow = `0 4px 20px -6px ${colorHex}44`;
+      }
+      if (footer) {
+        footer.style.borderColor = `${colorHex}88`;
+        footer.style.color = colorHex;
+        footer.style.boxShadow = `0 -4px 18px -6px ${colorHex}33`;
+      }
+      if (logoBadge) {
+        logoBadge.style.background = colorHex;
+        logoBadge.style.borderColor = colorHex;
+        logoBadge.style.boxShadow = `0 0 14px -2px ${colorHex}88`;
+      }
+      if (titleText) {
+        titleText.style.color = colorHex;
       }
     }
 
@@ -1060,7 +1112,6 @@
       const dx = clientX - centerX;
       const dy = clientY - centerY;
 
-      // 0° na dole (dy > 0, dx = 0), kąty rosną zgodnie z ruchem wskazówek zegara
       let deg = (Math.atan2(-dx, dy) * 180) / Math.PI;
       if (deg < 0) deg += 360;
 
@@ -1557,6 +1608,7 @@
       if (isChessMode) {
         document.getElementById('chessGameView').classList.remove('hidden');
         document.getElementById('gameView').classList.add('hidden');
+        resetChromePlayerColors();
         initChessModeUI();
       } else {
         document.getElementById('gameView').classList.remove('hidden');
@@ -1766,6 +1818,8 @@
       document.querySelectorAll('#gameView .player-colored-label').forEach(el => {
         el.style.color = colorHex;
       });
+
+      applyChromePlayerColors(colorHex);
     }
 
     function renderActivePlayerUI() {
@@ -1891,6 +1945,7 @@
       clearInterval(gameState.timerInterval);
       gameState.isTimerRunning = false;
       recordCurrentTurnStats();
+      resetChromePlayerColors();
 
       const summaryList = document.getElementById('summaryContentList');
       if (summaryList) {
@@ -1942,6 +1997,7 @@
       const modal = document.getElementById('summaryModal');
       if (modal) modal.classList.add('hidden');
 
+      resetChromePlayerColors();
       document.getElementById('gameView').classList.add('hidden');
       document.getElementById('chessGameView').classList.add('hidden');
       document.getElementById('setupView').classList.remove('hidden');
